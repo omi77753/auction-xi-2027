@@ -870,6 +870,152 @@
     body.match-live-on .match-grid{width:calc(100vw - 20px);top:110px}
     body.match-live-on #match-live.auto .match-grid{width:calc(100vw - 20px)}
   }
+
+  /* ================================================================
+     CLEAN LAYOUT PASS — one spacing system, flat panels, no clutter.
+     8pt rhythm: 8 / 12 / 16 / 24. Same radius, same borders,
+     HUD only at the edges of the match, scorebug on the bottom.
+     ================================================================ */
+  :root{--radius:14px;--line:rgba(255,255,255,.12)}
+  body{background:linear-gradient(180deg,#0c1d36 0,#081120 340px)}
+  .wrap{max-width:1240px;padding:16px 20px 48px}
+  .audio-bar{gap:8px;margin-bottom:16px}
+  .pill{padding:7px 13px;font-size:.88rem;background:rgba(255,255,255,.05)}
+  .hero{border-radius:18px;padding:24px 24px 12px;box-shadow:none;column-gap:24px}
+  .hero h1{margin:10px 0 8px}
+  .steps{gap:14px;margin:16px 0 8px}
+  .step{padding:16px;border-radius:14px}
+  .pick-title{margin:24px 0 4px;font-size:1.6rem}
+  .teams-pick{gap:14px;margin:14px 0 18px}
+  .team-card{min-height:108px;padding:16px 14px;border-radius:14px;box-shadow:none}
+  .team-card:hover{transform:none}
+  .btn{border-radius:12px;padding:13px 24px}
+  .btn-big{padding:16px}
+  .btn-gold{box-shadow:none}
+  .card{padding:18px;border-radius:16px}
+  .topbar{margin-bottom:16px}
+  .progress{margin-bottom:16px}
+  .auction-grid,.squad-grid,.match-grid{gap:16px}
+  .side-col{gap:16px}
+  .player-card{box-shadow:0 16px 36px rgba(0,0,0,.4)}
+  .room-screen,.room-floor{display:none}
+  .spotlight{opacity:.35}
+  .player-head{padding:36px 22px 14px}
+  .avatar,.rating-box{transform:none;box-shadow:none}
+  .table-card{transform:none;box-shadow:none}
+  .team-row{box-shadow:none;margin-bottom:8px}
+  .retain-card,.team-card{box-shadow:none}
+  .retain-grid{gap:12px}
+  .core-slots{gap:12px;margin:16px 0}
+  details.roster{padding:14px 16px;margin-bottom:16px;border-radius:14px}
+  .season-banner{padding:16px;margin-bottom:16px;border-radius:14px}
+  .choice-btn,.bowler-chip{box-shadow:none}
+  .choice-btn:active,.bowler-chip:active{transform:none}
+  .pitch{box-shadow:none}
+  .result-hero{border-radius:18px;padding:28px 20px}
+  .retain-top{gap:9px;align-items:flex-start}
+  .retain-top .thumb{width:44px;height:44px}
+  .retain-name{font-size:1.18rem;padding-right:0}
+  .retain-rating{flex:0 0 auto}
+  .retain-foot{padding-right:42px}
+  .modal{border-radius:16px;padding:20px}
+
+  /* ---- Manual bowling: length pitch + speed setter ---- */
+  .bowl-readout{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 8px}
+  .bowl-readout b{font-family:"Barlow Condensed";font-size:1.2rem;white-space:nowrap;text-transform:uppercase;color:var(--gold2);line-height:1}
+  .bowl-readout span{color:var(--muted);font-size:.8rem;font-weight:700;white-space:nowrap}
+  .length-pitch{position:relative;height:76px;border-radius:12px;overflow:hidden;cursor:pointer;
+    border:1px solid rgba(255,255,255,.22);touch-action:none;user-select:none;-webkit-user-select:none;
+    background:linear-gradient(180deg,#1d7a43,#14532d)}
+  .length-pitch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .length-strip{position:absolute;left:0;right:0;top:50%;height:34px;transform:translateY(-50%);
+    background:linear-gradient(180deg,#e3cb96,#cdb078);border-top:2px solid rgba(255,255,255,.75);
+    border-bottom:2px solid rgba(255,255,255,.75)}
+  .length-zone{position:absolute;top:0;bottom:0;border-right:1px dashed rgba(8,17,32,.45)}
+  .length-zone:last-of-type{border-right:0}
+  .length-zone span{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);
+    font-size:.52rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:rgba(255,255,255,.92);
+    text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap}
+  .length-crease{position:absolute;top:14px;bottom:14px;width:2px;background:rgba(255,255,255,.9)}
+  .length-stumps{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:flex;gap:2px}
+  .length-stumps i{width:3px;height:22px;border-radius:2px;background:#f8fafc;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+  .length-marker{position:absolute;top:50%;width:24px;height:24px;border-radius:50%;z-index:3;
+    transform:translate(-50%,-50%);pointer-events:none;
+    background:radial-gradient(circle at 34% 30%,#ffb3b1,#dc2626 62%,#7f1d1d);
+    border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.55)}
+  .length-marker::after{content:"";position:absolute;inset:-8px;border:2px solid rgba(245,197,66,.9);
+    border-radius:50%}
+  .length-pitch .length-zone:nth-child(6) span{transform:translateX(-85%)}
+  .length-ends{display:flex;justify-content:space-between;color:var(--faint);font-size:.72rem;
+    font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-top:5px}
+  .speed-row{display:flex;align-items:center;gap:12px}
+  .speed-value{font-family:"Barlow Condensed";font-size:1.7rem;font-weight:700;color:var(--gold2);
+    line-height:1;white-space:nowrap;min-width:92px;text-align:right}
+  .speed-value small{font-size:.85rem;color:var(--muted)}
+  input.speed-slider{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:8px;border-radius:99px;
+    background:linear-gradient(90deg,#38bdf8,#22c55e 55%,#f5c542 80%,#f0524f);outline:none;cursor:pointer}
+  input.speed-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;
+    border-radius:50%;background:#fff;border:3px solid var(--gold);box-shadow:0 3px 10px rgba(0,0,0,.5);cursor:grab}
+  input.speed-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;
+    border:3px solid var(--gold);box-shadow:0 3px 10px rgba(0,0,0,.5);cursor:grab}
+  .speed-ends{display:flex;justify-content:space-between;color:var(--faint);font-size:.75rem;font-weight:700;margin-top:4px}
+  #line-seg{display:flex;width:100%}
+  #line-seg button{flex:1;padding:9px 4px;font-size:.86rem;white-space:nowrap}
+  .bowler-select{width:100%;padding:11px 12px;border-radius:12px;font-family:inherit;font-weight:700;
+    font-size:.95rem;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line)}
+  .bowl-note{color:var(--muted);font-size:.83rem;line-height:1.45;margin:10px 0 0;text-align:center}
+
+  /* ---- Match HUD: tidy edges, nothing over the middle ---- */
+  body.match-live-on #music-btn,body.match-live-on #fx-btn{display:none}
+  body.match-live-on .audio-bar{top:10px;right:12px}
+  body.match-live-on .play-head{top:12px;left:12px;max-width:min(360px,38vw);
+    padding:9px 13px;border-radius:12px}
+  body.match-live-on .play-head h3{font-size:1.2rem}
+  body.match-live-on .play-head p{font-size:.84rem;line-height:1.4}
+  body.match-live-on #pov-label{display:none}
+  body.match-live-on #scene-hint{top:12px;bottom:auto;left:50%;font-size:.84rem;padding:6px 14px}
+  body.match-live-on #speed-pill{top:96px;right:12px}
+  body.match-live-on .controls{top:48px;right:12px;gap:6px;max-width:60vw}
+  body.match-live-on #bat-controls,body.match-live-on #bowl-controls{
+    right:12px;top:92px;bottom:86px;width:min(308px,33vw);padding:14px;border-radius:14px}
+  body.match-live-on .choice-label{margin:14px 0 7px}
+  body.match-live-on .choice-label:first-child{margin-top:0}
+  body.match-live-on .timing-wrap{left:12px;bottom:86px;right:calc(min(308px,33vw) + 36px);
+    padding:9px 13px;border-radius:12px}
+  body.match-live-on #play-feedback{left:12px;bottom:86px;max-width:min(480px,44vw);
+    padding:9px 13px;border-radius:12px}
+  body.match-live-on #match-live.batting #play-feedback{bottom:146px}
+  body.match-live-on #play-continue-btn{right:12px;bottom:100px;width:min(308px,33vw)}
+  body.match-live-on .match-grid{left:12px;top:92px;bottom:86px;border-radius:14px}
+  .scoreboard{width:min(1180px,calc(100vw - 20px));border-radius:12px;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bug-main .sb-score{font-size:2.1rem}
+
+  @media (orientation:landscape) and (max-height:600px){
+    .wrap{padding:10px 14px 40px}
+    .hero{padding:16px 18px 6px}
+    body.match-live-on .play-head{max-width:min(300px,36vw);padding:7px 11px}
+    body.match-live-on .controls{top:44px}
+    body.match-live-on #bat-controls,body.match-live-on #bowl-controls{
+      top:84px;bottom:78px;width:min(280px,34vw);padding:11px}
+    body.match-live-on .timing-wrap{bottom:78px;right:calc(min(280px,34vw) + 34px)}
+    body.match-live-on #play-feedback{bottom:78px}
+    body.match-live-on #match-live.batting #play-feedback{bottom:134px}
+    body.match-live-on #speed-pill{top:84px}
+    body.match-live-on .match-grid{top:84px;bottom:78px}
+    .length-pitch{height:64px}
+    .length-zone span{font-size:.55rem}
+    .speed-value{font-size:1.45rem;min-width:80px}
+    .bowler-select{padding:8px 10px}
+  }
+  @media (orientation:portrait) and (max-width:700px){
+    .wrap{padding:12px 12px 44px}
+    body.match-live-on #bat-controls,body.match-live-on #bowl-controls{
+      left:10px;right:10px;width:auto;bottom:82px;max-height:46dvh}
+    body.match-live-on .timing-wrap{right:12px;bottom:calc(46dvh + 94px)}
+    body.match-live-on #play-feedback{bottom:calc(46dvh + 150px)}
+    body.match-live-on #scene-hint{top:auto;bottom:calc(46dvh + 196px)}
+  }
 </style>
 </head>
 <body>
@@ -932,7 +1078,7 @@
       <div class="step"><div class="num">03</div><h3>Play The Match</h3>
         <p>Actually bat and bowl yourself in <b>real 3D</b> — the <b>batter's POV</b> behind the stumps when you bat,
           the <b>bowler's POV</b> over his shoulder when you bowl, with a TV scorebug along the bottom.
-          Best played in <b>landscape</b>. Time your shots for fours and sixes, pick your deliveries and field
+          Best played in <b>landscape</b>. Time your shots for fours and sixes, and set your own length and speed
           when bowling — or switch to auto-simulate for a fast result.</p></div>
     </div>
 
@@ -1197,7 +1343,7 @@
         <button class="btn btn-ghost hidden" id="next-ball-btn" type="button">Next ball</button>
         <button class="btn btn-ghost" id="scorecard-btn" type="button" aria-expanded="false">Scorecard</button>
         <button class="btn btn-ghost" id="skip-innings-btn" type="button">Skip innings</button>
-        <button class="btn btn-ghost" id="skip-match-btn" type="button">Skip to result</button>
+        <button class="btn btn-ghost" id="skip-match-btn" type="button">Skip match</button>
       </div>
 
       <div class="card play-panel" id="play-panel">
@@ -1238,29 +1384,43 @@
         </div>
 
         <div id="bowl-controls" class="hidden">
-          <div class="choice-label">Choose your delivery</div>
-          <div class="choice-grid deliveries" id="delivery-grid">
-            <button type="button" class="choice-btn" data-delivery="yorker"><b>Yorker</b><span>Toe-crushing · great at the death</span></button>
-            <button type="button" class="choice-btn" data-delivery="bouncer"><b>Bouncer</b><span>Short &amp; hostile · can fly for six</span></button>
-            <button type="button" class="choice-btn" data-delivery="slower"><b>Slower ball</b><span>Deceives the swing · catch risk</span></button>
-            <button type="button" class="choice-btn on" data-delivery="good"><b>Good length</b><span>Spin / seam · build the pressure</span></button>
+          <div class="choice-label">1 · Set the length — tap or drag on the pitch</div>
+          <div class="bowl-readout"><b id="length-name">Good length</b><span id="length-metres">4.2 m from the stumps</span></div>
+          <div class="length-pitch" id="length-pitch" role="slider" tabindex="0"
+               aria-label="Ball length. Drag to set where the ball pitches, from bouncer to yorker."
+               aria-valuemin="0" aria-valuemax="11" aria-valuenow="4.2" aria-valuetext="Good length, 4.2 metres from the stumps">
+            <div class="length-strip"></div>
+            <div class="length-zone" style="left:0;width:27.3%"><span>Bouncer</span></div>
+            <div class="length-zone" style="left:27.3%;width:22.7%"><span>Short</span></div>
+            <div class="length-zone" style="left:50%;width:22.7%"><span>Good</span></div>
+            <div class="length-zone" style="left:72.7%;width:16.4%"><span>Full</span></div>
+            <div class="length-zone" style="left:89.1%;width:10.9%"><span>Yorker</span></div>
+            <div class="length-crease" style="right:26px"></div>
+            <div class="length-stumps" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="length-marker" id="length-marker"></div>
           </div>
-          <div class="choice-label">Line</div>
+          <div class="length-ends"><span>← Bowler</span><span>Batsman →</span></div>
+
+          <div class="choice-label">2 · Set the speed</div>
+          <div class="speed-row">
+            <input class="speed-slider" id="speed-slider" type="range" min="118" max="152" step="1" value="140"
+                   aria-label="Delivery speed in kilometres per hour">
+            <div class="speed-value"><span id="speed-value">140</span> <small>km/h</small></div>
+          </div>
+          <div class="speed-ends"><span id="speed-min">Slower ball</span><span id="speed-type">Fast bowler</span><span id="speed-max">Full pace</span></div>
+
+          <div class="choice-label">3 · Line</div>
           <div class="seg wrap-seg" id="line-seg">
             <button type="button" data-line="off" class="on">Outside off</button>
             <button type="button" data-line="stumps">At the stumps</button>
             <button type="button" data-line="leg">Leg side</button>
           </div>
-          <div class="choice-label">Field setting <span style="text-transform:none;letter-spacing:0">(attacking = more wickets &amp; boundaries · defensive = save boundaries)</span></div>
-          <div class="seg wrap-seg" id="field-seg">
-            <button type="button" data-field="attacking">Attacking</button>
-            <button type="button" data-field="balanced" class="on">Balanced</button>
-            <button type="button" data-field="defensive">Defensive</button>
-          </div>
-          <div class="choice-label">Bowler <span style="text-transform:none;letter-spacing:0">(change at the start of an over · max 4 overs each)</span></div>
-          <div class="bowler-chips" id="bowler-chips"></div>
+
+          <div class="choice-label">Bowler <span style="text-transform:none;letter-spacing:0">(change at the start of an over)</span></div>
+          <select class="bowler-select" id="bowler-select" aria-label="Choose bowler"></select>
+
           <button class="btn btn-gold play-action" id="bowl-action-btn" type="button">Bowl the ball</button>
-          <p class="small muted" style="margin:9px 0 0;text-align:center">Mix it up — repeat the same ball and the batsman starts reading it. Press <b>Space</b> to bowl.</p>
+          <p class="bowl-note">Length + speed + line decide the ball. Repeat the same one and the batsman reads it. Press <b>Space</b> to bowl.</p>
         </div>
 
         <button class="btn btn-gold play-action hidden" id="play-continue-btn" type="button">Start the 2nd innings</button>
@@ -2757,7 +2917,7 @@ function oversText(balls){ return Math.floor(balls/6)+"."+(balls%6); }
 var preferredMatchMode="play";
 function startMatch(){
   S.match={oppId:S.oppId,innings:[],cur:null,mode:preferredMatchMode,playing:false,speed:450,timer:null,
-           done:false,breakTicks:0,shot:"drive",delivery:"good",line:"off",field:"balanced",
+           done:false,breakTicks:0,shot:"drive",delivery:"good",lengthM:4.2,speedKph:140,speedForBowlerId:null,line:"off",
            deliveryCounts:{},phase:"ready",playToken:0,awaitingContinue:false,justWicket:false,feedback:""};
   show("screen-match");
   document.body.classList.remove("match-live-on");
@@ -2812,7 +2972,7 @@ function beginMatch(battingFirstId){
   m.feedback=m.mode==="play"
     ? (battingFirstId===S.userTeamId
         ? "You are batting first. Pick a shot, face the ball, and swing when the timing marker hits the green."
-        : "You are bowling first. Pick a delivery, line and field, then bowl.")
+        : "You are bowling first. Set the length on the pitch, set the speed, then bowl.")
     : "Auto simulate is on — sit back and watch, or switch to <b>Play yourself</b> anytime.";
   $("toss-box").classList.add("hidden");
   $("match-live").classList.remove("hidden");
@@ -3122,9 +3282,17 @@ function pickWeighted(p){
   return "one";
 }
 var SHOT_LABEL={defend:"Defend",drive:"Drive",loft:"Loft / Big hit"};
-var DELIVERY_LABEL={yorker:"Yorker",bouncer:"Bouncer",slower:"Slower ball",good:"Good length"};
+var DELIVERY_LABEL={yorker:"Yorker",full:"Full ball",good:"Good length",short:"Short ball",bouncer:"Bouncer",slower:"Slower ball"};
 var LINE_LABEL={off:"outside off",stumps:"at the stumps",leg:"leg side"};
-var FIELD_LABEL={attacking:"attacking field",balanced:"balanced field",defensive:"defensive field"};
+/* Manual bowling helpers: length in metres from the stumps, speed in km/h */
+function lengthZone(m){ return m<1.2?"yorker":m<3?"full":m<5.5?"good":m<8?"short":"bouncer"; }
+function bowlerType(p){
+  var st=(p.style||"").toLowerCase();
+  if(/spin/.test(st)) return {label:"Spinner",min:72,max:98,usual:86};
+  if(/medium/.test(st)) return {label:"Medium pacer",min:104,max:132,usual:122};
+  var max=Math.round(clamp(128+(p.bowl-80)*1.6,134,155));
+  return {label:"Fast bowler",min:max-38,max:max,usual:max-12};
+}
 var RESULT_TEXT={dot:"Dot ball",one:"1 run",two:"2 runs",three:"3 runs",four:"Four!",six:"Six!",
                  wicket:"Out!",wide:"Wide",noball:"No ball"};
 
@@ -3135,7 +3303,7 @@ var RESULT_TEXT={dot:"Dot ball",one:"1 run",two:"2 runs",three:"3 runs",four:"Fo
    defend / drive / loft, keeper, slip, fielders, non-striker and umpire.
    The animation is driven by the same timing values as the gameplay:
    the ball reaches the bat exactly when the timing marker hits green. */
-var GFX={phase:"idle",t0:0,runupDur:520,flightDur:900,delivery:"good",lineOff:0,
+var GFX={phase:"idle",t0:0,runupDur:520,flightDur:900,delivery:"good",lineOff:0,lengthM:4.2,userSpeed:0,
   shot:"drive",kind:null,leave:false,miss:false,contact:null,excite:0,confetti:[],
   trail:[],speedKph:0,batName:"Batsman",bowlName:"Bowler",batColor:"#8b5cf6",
   bowlColor:"#ec4899",batShort:"BAT",bowlShort:"BWL",batPid:0,bowlPid:3,bowlRating:88,
@@ -3183,24 +3351,30 @@ function gfxDust(x,y,n,spread){
       vx:(Math.random()-0.5)*1.7,vy:-0.4-Math.random()*1.1,life:1,
       r:2.5+Math.random()*4.5,c:"216,189,133"});
 }
-function gfxRunup(delivery,lineOff){
+function gfxRunup(delivery,lineOff,opts){
+  opts=opts||{};
   gfxSync();
   GFX.phase="runup"; GFX.t0=performance.now(); GFX.delivery=delivery||"good";
   GFX.lineOff=lineOff||0; GFX.kind=null; GFX.trail=[]; GFX.contact=null; GFX.leave=false;
   GFX.miss=false; GFX.replayed=false; GFX.bounced=false; GFX.speedKph=0;
+  GFX.lengthM=opts.lengthM!=null?opts.lengthM:
+    (GFX.delivery==="yorker"?0.7:GFX.delivery==="bouncer"?9.4:GFX.delivery==="slower"?3.4:4.2);
+  GFX.userSpeed=opts.speedKph||0;
 }
 function gfxFlight(dur){
   GFX.phase="flight"; GFX.t0=performance.now(); GFX.flightDur=dur; GFX.trail=[];
+  if(GFX.userSpeed){ GFX.speedKph=GFX.userSpeed; return; }
   var base=GFX.delivery==="slower"?104:GFX.delivery==="bouncer"?136:130;
   GFX.speedKph=Math.round(base+(GFX.bowlRating-82)*0.85+Math.random()*7);
 }
+function gfxBounceP(){ return clamp(0.97-GFX.lengthM*0.056,0.4,0.97); }
+function gfxBounceZ(){ return 8.9-GFX.lengthM*0.72; }
+function gfxContactH(){ return clamp(0.18+GFX.lengthM*0.16,0.22,1.7); }
 function gfxBallFlightPos(p){
   /* p=0 release, p=1 at the bat (the perfect-timing moment), p>1 through to keeper */
-  var rx=272, ry=288, cx=CONTACT_X, cy=386;
-  var bounceP=0.64, bounceY=424;
-  if(GFX.delivery==="yorker"){ bounceP=0.93; cy=416; }
-  else if(GFX.delivery==="bouncer"){ bounceP=0.44; cy=326; }
-  else if(GFX.delivery==="slower"){ bounceP=0.7; cy=392; }
+  var rx=272, ry=288, cx=CONTACT_X;
+  var bounceP=gfxBounceP(), bounceY=424;
+  var cy=clamp(424-GFX.lengthM*11,322,420);
   cy+=GFX.lineOff*0.5;
   if(p<=0) return {x:rx,y:ry};
   if(p>1){
@@ -3213,10 +3387,10 @@ function gfxBallFlightPos(p){
   var y;
   if(p<bounceP){
     var u=p/bounceP;
-    y=ry+(bounceY-ry)*(u*u*0.72+u*0.28) - Math.sin(u*Math.PI)*(GFX.delivery==="bouncer"?16:7);
+    y=ry+(bounceY-ry)*(u*u*0.72+u*0.28) - Math.sin(u*Math.PI)*(GFX.lengthM>8?16:7);
   }else{
     var v=(p-bounceP)/(1-bounceP);
-    y=bounceY+(cy-bounceY)*v - Math.sin(v*Math.PI)*(GFX.delivery==="bouncer"?26:10);
+    y=bounceY+(cy-bounceY)*v - Math.sin(v*Math.PI)*(GFX.lengthM>8?26:10);
   }
   return {x:x,y:y};
 }
@@ -3287,7 +3461,7 @@ function gfxBallPos(now){
   if(GFX.phase==="flight"){
     var p=(now-GFX.t0)/GFX.flightDur;
     var bp2=gfxBallFlightPos(p);
-    var bounceP=GFX.delivery==="yorker"?0.93:GFX.delivery==="bouncer"?0.44:GFX.delivery==="slower"?0.7:0.64;
+    var bounceP=gfxBounceP();
     if(!GFX.bounced&&p>=bounceP){ GFX.bounced=true; gfxDust(bp2.x,426,14,30); }
     return bp2;
   }
@@ -3711,14 +3885,11 @@ function t3Confetti(){
 }
 /* ---- ball path in 3D ---- */
 function t3Contact(){
-  var h=GFX.delivery==="yorker"?0.28:GFX.delivery==="bouncer"?1.55:
-        GFX.delivery==="slower"?0.82:0.95;
-  return new THREE.Vector3(0.42+GFX.lineOff*0.045,h,8.65);
+  return new THREE.Vector3(0.42+GFX.lineOff*0.045,gfxContactH(),8.65);
 }
 function t3FlightPos(p){
   var rel=new THREE.Vector3(-0.32,2.18,-8.55), con=t3Contact();
-  var bounceZ=GFX.delivery==="yorker"?7.9:GFX.delivery==="bouncer"?1.8:
-              GFX.delivery==="slower"?5.2:4.2;
+  var bounceZ=gfxBounceZ();
   var bounceP=(bounceZ-rel.z)/(con.z-rel.z);
   if(p<=0) return rel;
   if(p>1){
@@ -3735,7 +3906,7 @@ function t3FlightPos(p){
     y=rel.y+(0.13-rel.y)*(u*u*0.7+u*0.3)-Math.sin(u*Math.PI)*0.12;
   }else{
     var v=(p-bounceP)/(1-bounceP);
-    y=0.13+(con.y-0.13)*v+Math.sin(v*Math.PI)*(GFX.delivery==="bouncer"?0.34:0.13);
+    y=0.13+(con.y-0.13)*v+Math.sin(v*Math.PI)*(GFX.lengthM>8?0.34:0.13);
   }
   return new THREE.Vector3(x,y,z);
 }
@@ -3778,8 +3949,7 @@ function t3BallPos(now){
   if(GFX.phase==="flight"){
     var p=(now-GFX.t0)/GFX.flightDur;
     var bp=t3FlightPos(p);
-    var bounceZ=GFX.delivery==="yorker"?7.9:GFX.delivery==="bouncer"?1.8:
-                GFX.delivery==="slower"?5.2:4.2;
+    var bounceZ=gfxBounceZ();
     if(!GFX.bounced&&bp.z>=bounceZ){
       GFX.bounced=true; t3BurstDust(bp.x,0.1,bp.z);
     }
@@ -4222,25 +4392,53 @@ function syncChoiceUI(){
   Array.prototype.forEach.call(document.querySelectorAll("#shot-grid .choice-btn"),function(b){
     b.classList.toggle("on",b.getAttribute("data-shot")===m.shot);
   });
-  Array.prototype.forEach.call(document.querySelectorAll("#delivery-grid .choice-btn"),function(b){
-    b.classList.toggle("on",b.getAttribute("data-delivery")===m.delivery);
-  });
   Array.prototype.forEach.call(document.querySelectorAll("#line-seg button"),function(b){
     b.classList.toggle("on",b.getAttribute("data-line")===m.line);
   });
-  Array.prototype.forEach.call(document.querySelectorAll("#field-seg button"),function(b){
-    b.classList.toggle("on",b.getAttribute("data-field")===m.field);
-  });
+  syncBowlUI();
+}
+/* Reflect the manual length + speed setters (and this bowler's speed range) */
+function syncBowlUI(){
+  var m=S&&S.match; if(!m||!m.cur||!m.cur.bowler) return;
+  var bowler=m.cur.bowler.player, type=bowlerType(bowler);
+  if(m.speedForBowlerId!==bowler.id){
+    m.speedForBowlerId=bowler.id;
+    m.speedKph=type.usual;
+  }
+  m.speedKph=Math.round(clamp(m.speedKph,type.min,type.max));
+  m.lengthM=clamp(m.lengthM,0.4,10.5);
+  m.delivery=lengthZone(m.lengthM);
+  var marker=$("length-marker");
+  if(marker) marker.style.left=((1-m.lengthM/11)*100)+"%";
+  var name=DELIVERY_LABEL[m.delivery];
+  if($("length-name")) $("length-name").textContent=name;
+  if($("length-metres")) $("length-metres").textContent=m.lengthM.toFixed(1)+" m from stumps";
+  var pitch=$("length-pitch");
+  if(pitch){
+    pitch.setAttribute("aria-valuenow",m.lengthM.toFixed(1));
+    pitch.setAttribute("aria-valuetext",name+", "+m.lengthM.toFixed(1)+" metres from the stumps");
+  }
+  var slider=$("speed-slider");
+  if(slider){
+    slider.min=type.min; slider.max=type.max; slider.value=m.speedKph;
+  }
+  if($("speed-value")) $("speed-value").textContent=m.speedKph;
+  if($("speed-min")) $("speed-min").textContent=type.min+" · slower";
+  if($("speed-max")) $("speed-max").textContent=type.max+" · full pace";
+  if($("speed-type")) $("speed-type").textContent=type.label;
 }
 function renderBowlerChips(){
   var m=S.match, inn=m.cur, midOver=inn.balls%6!==0;
-  $("bowler-chips").innerHTML=inn.bowling.map(function(b){
+  var sel=$("bowler-select"); if(!sel) return;
+  sel.innerHTML=inn.bowling.map(function(b){
     var current=inn.bowler&&b.player.id===inn.bowler.player.id;
     var eligible=!midOver&&b.balls<24&&b.player.id!==inn.lastBowlerId;
-    return '<button type="button" class="bowler-chip'+(current?" on":"")+'" data-bowler="'+b.player.id+'"'
+    return '<option value="'+b.player.id+'"'+(current?" selected":"")
       +((current||eligible)?"":" disabled")+'>'+esc(b.player.name)+' · '+b.player.bowl
-      +' <span class="muted">('+oversText(b.balls)+' ov, '+b.wkts+' wkts)</span></button>';
+      +' · '+oversText(b.balls)+' ov</option>';
   }).join("");
+  sel.disabled=midOver;
+  syncBowlUI();
 }
 function renderNextBatter(){
   var m=S.match, inn=m.cur;
@@ -4266,6 +4464,8 @@ function updatePlayPanel(){
   m.phase="ready";
   var inn=m.cur, striker=inn.batting[inn.striker], bowler=inn.bowler;
   var batting=userBatting(inn);
+  $("match-live").classList.toggle("batting",batting);
+  $("match-live").classList.toggle("bowling",!batting);
   $("play-ball-label").textContent="Over "+(Math.floor(inn.balls/6)+1)+" · Ball "+(inn.balls%6+1)
     +" · "+teamDef(inn.batId).short+" "+inn.runs+"/"+inn.wkts;
   resetScene();
@@ -4284,11 +4484,11 @@ function updatePlayPanel(){
     $("play-title").textContent=batting?"You're batting":"You're bowling";
     $("play-sub").textContent=batting
       ? striker.player.name+" on strike vs "+bowler.player.name+" — batter POV, behind your stumps. Choose a shot, face the ball, tap to swing."
-      : bowler.player.name+" to bowl at "+striker.player.name+" — bowler POV, over his shoulder. Choose the delivery, line and field.";
+      : bowler.player.name+" to bowl at "+striker.player.name+" — bowler POV, over his shoulder. Set the length and speed yourself.";
     $("bat-controls").classList.toggle("hidden",!batting);
     $("bowl-controls").classList.toggle("hidden",batting);
     $("timing-wrap").classList.toggle("hidden",!batting);
-    $("scene-hint").textContent=batting?"Pick your shot, then face the ball":"Pick your delivery, then bowl";
+    $("scene-hint").textContent=batting?"Pick your shot, then face the ball":"Set length + speed, then bowl";
     if(batting){
       var dur=clamp(1180-(bowler.player.bowl-78)*14-(Math.floor(inn.balls/6)>=15?40:0),760,1240);
       var tot=dur+320, pw2=clamp(78+(striker.player.bat-bowler.player.bowl)*2.6,46,118);
@@ -4445,72 +4645,93 @@ function resolveBatting(errorMs,leave){
     battingCommentary(shot,res.tier,res.kind,striker.player.name,bowler.player.name),feedback);
 }
 
-/* ---- Bowling: delivery / line / field choices ---- */
-function bowlingOutcome(delivery,line,field,bat,bowl,inn,repeatCount){
+/* ---- Bowling: YOU set the length, the speed and the line ---- */
+function bowlingOutcome(lengthM,speedKph,line,bat,bowl,inn,repeatCount){
+  var zone=lengthZone(lengthM);
   var tables={
     yorker:{wicket:.09,dot:.38,one:.32,two:.05,four:.08,six:.02,wide:.05,noball:.01},
-    bouncer:{wicket:.07,dot:.34,one:.28,two:.06,four:.12,six:.08,wide:.04,noball:.01},
-    slower:{wicket:.08,dot:.32,one:.34,two:.07,four:.10,six:.06,wide:.02,noball:.01},
-    good:{wicket:.06,dot:.36,one:.38,two:.08,four:.08,six:.02,wide:.015,noball:.005}
+    full:{wicket:.055,dot:.28,one:.36,two:.08,four:.15,six:.05,wide:.02,noball:.01},
+    good:{wicket:.065,dot:.37,one:.37,two:.08,four:.08,six:.02,wide:.015,noball:.005},
+    short:{wicket:.06,dot:.33,one:.31,two:.07,four:.13,six:.06,wide:.03,noball:.01},
+    bouncer:{wicket:.07,dot:.33,one:.27,two:.05,four:.11,six:.08,wide:.06,noball:.03}
   };
-  var p={}, src=tables[delivery], k;
+  var p={}, src=tables[zone], k;
   for(k in src) p[k]=src[k];
   var diff=bowl.bowl-bat.bat;
   p.wicket+=diff*0.002; p.dot+=diff*0.003; p.four-=diff*0.002; p.six-=diff*0.0015;
+  /* speed vs this bowler's usual pace: hurry him, or deceive him slower */
+  var type=bowlerType(bowl), rel=speedKph-type.usual;
+  if(rel>0){ /* extra pace: rushed shots, but spray risk */
+    p.wicket+=rel*0.0016; p.dot+=rel*0.0018;
+    p.wide+=rel*0.0012; p.noball+=rel*0.0007; p.four+=rel*0.0006;
+    if(zone==="bouncer"||zone==="short"){ p.wicket+=rel*0.001; p.six+=rel*0.0008; }
+    if(zone==="yorker"){ p.wicket+=rel*0.0012; p.dot+=rel*0.001; }
+  }else if(rel<0){ /* slower ball: deception, unless it sits up to be hit */
+    var slow=-rel;
+    p.wicket+=Math.min(slow,22)*0.0018; p.dot+=Math.min(slow,22)*0.0016;
+    p.wide-=0.008;
+    if(slow>24){ p.six+=(slow-24)*0.0022; p.four+=(slow-24)*0.0018; p.wicket-=0.015; }
+    if(zone==="full"||zone==="good") p.wicket+=0.012; /* dipping under the swing */
+  }
+  /* exact length risk: a missed yorker is a full toss, a bouncer can fly over */
+  if(lengthM<0.7){ p.four+=.035; p.six+=.02; p.wicket+=.015; }
+  if(lengthM>9.6){ p.wide+=.045; p.noball+=.02; p.six+=.015; }
+  if(lengthM>=2&&lengthM<3){ p.four+=.02; p.six+=.01; } /* half-volley slot */
   if(line==="stumps"){ p.wicket+=.02; p.four+=.015; p.six+=.01; p.dot-=.01; }
   if(line==="off"){ p.wicket+=.01; p.dot+=.03; p.four+=.01; p.one-=.02; }
   if(line==="leg"){ p.one+=.04; p.four+=.02; p.wicket-=.015; p.dot-=.02; p.wide+=.01; }
-  if(field==="attacking"){ p.wicket+=.018; p.four+=.02; p.six+=.015; p.one-=.03; p.dot-=.01; }
-  if(field==="defensive"){ p.four-=.025; p.six-=.02; p.one+=.045; p.wicket-=.012; }
   var over=Math.floor(inn.balls/6);
-  if(over>=16&&(delivery==="yorker"||delivery==="slower")){ p.wicket+=.02; p.dot+=.02; p.four-=.01; }
-  if(over>=16&&delivery==="bouncer") p.six+=.02;
-  if(over<6&&delivery==="good"){ p.wicket+=.01; p.dot+=.015; }
+  if(over>=16&&(zone==="yorker"||rel<-14)){ p.wicket+=.02; p.dot+=.02; p.four-=.01; }
+  if(over>=16&&zone==="bouncer") p.six+=.02;
+  if(over<6&&zone==="good"){ p.wicket+=.01; p.dot+=.015; }
   if(inn.target){
     var ballsLeft=120-inn.balls, need=inn.target-inn.runs;
     var rrr=ballsLeft>0?need/(ballsLeft/6):99;
     if(rrr>11){ p.six+=.02; p.four+=.015; p.wicket+=.018; p.dot-=.02; }
     else if(rrr<6){ p.one+=.04; p.wicket-=.01; p.six-=.012; }
   }
-  /* the batsman learns: repeating one delivery gets punished */
+  /* the batsman learns: repeating the same length + speed gets punished */
   var penalty=Math.min(.045,repeatCount*0.009);
   p.wicket-=penalty; p.dot-=penalty; p.four+=penalty*0.8; p.one+=penalty*0.5;
   for(k in p) p[k]=Math.max(0.002,p[k]);
   return pickWeighted(p);
 }
-function bowlingCommentary(delivery,line,kind,batName,bowlName){
-  var bat="<b>"+esc(batName)+"</b>", bowl=esc(bowlName), d=DELIVERY_LABEL[delivery].toLowerCase();
+function bowlingCommentary(lengthM,speedKph,line,kind,batName,bowlName){
+  var bat="<b>"+esc(batName)+"</b>", bowl=esc(bowlName);
+  var zone=lengthZone(lengthM), d=DELIVERY_LABEL[zone].toLowerCase();
+  var ball=speedKph+" km/h "+d;
   if(kind==="wicket"){
-    if(delivery==="yorker") return "YORKER! "+bowl+" spears it in at the toes and "+bat+" is bowled!";
-    if(delivery==="bouncer") return bat+" takes on "+bowl+"'s bouncer and holes out! WICKET!";
-    if(delivery==="slower") return "Deceived! "+bat+" swings early at "+bowl+"'s slower ball and skies it. WICKET!";
-    return bowl+" hits the top of off with a beauty — "+bat+" has to go! WICKET!";
+    if(zone==="yorker") return "YORKER at "+speedKph+" km/h! "+bowl+" spears it in at the toes and "+bat+" is bowled!";
+    if(zone==="bouncer"||zone==="short") return bat+" takes on "+bowl+"'s "+ball+" and holes out! WICKET!";
+    return bowl+" strikes with a "+ball+" "+LINE_LABEL[line]+" — "+bat+" has to go! WICKET!";
   }
-  if(kind==="six") return bat+" reads the "+d+" from "+bowl+" and launches it — SIX!";
-  if(kind==="four") return bat+" punishes "+bowl+"'s "+d+" "+LINE_LABEL[line]+" — FOUR!";
-  if(kind==="wide") return bowl+"'s "+d+" slides too far "+LINE_LABEL[line]+" — wide called.";
-  if(kind==="noball") return bowl+" oversteps with the "+d+" — no ball!";
-  if(kind==="dot") return "Dot ball. "+bowl+"'s "+d+" "+LINE_LABEL[line]+" beats "+bat+".";
+  if(kind==="six") return bat+" reads the "+ball+" from "+bowl+" and launches it — SIX!";
+  if(kind==="four") return bat+" punishes "+bowl+"'s "+ball+" "+LINE_LABEL[line]+" — FOUR!";
+  if(kind==="wide") return bowl+"'s "+ball+" slides too far "+LINE_LABEL[line]+" — wide called.";
+  if(kind==="noball") return bowl+" oversteps with the "+ball+" — no ball!";
+  if(kind==="dot") return "Dot ball. "+bowl+"'s "+ball+" "+LINE_LABEL[line]+" beats "+bat+".";
   var runs={one:"a single",two:"two runs",three:"three runs"}[kind];
-  return bat+" works "+bowl+"'s "+d+" away for "+runs+".";
+  return bat+" works "+bowl+"'s "+ball+" away for "+runs+".";
 }
 function startBowlingDelivery(){
   var m=S.match, inn=m.cur;
   m.phase="runup";
-  var delivery=m.delivery, line=m.line, field=m.field;
-  var repeatCount=m.deliveryCounts[delivery]||0;
-  m.deliveryCounts[delivery]=repeatCount+1;
+  var lengthM=m.lengthM, speedKph=m.speedKph, line=m.line;
+  var zone=lengthZone(lengthM);
+  var repeatKey=zone+"|"+Math.round(speedKph/10)+"|"+line;
+  var repeatCount=m.deliveryCounts[repeatKey]||0;
+  m.deliveryCounts[repeatKey]=repeatCount+1;
   var striker=inn.batting[inn.striker], bowler=inn.bowler;
-  var kind=bowlingOutcome(delivery,line,field,striker.player,bowler.player,inn,repeatCount);
+  var kind=bowlingOutcome(lengthM,speedKph,line,striker.player,bowler.player,inn,repeatCount);
   resetScene();
   var bo=$("bowl-action-btn");
   bo.disabled=true; bo.textContent="Running in…";
   $("scene-hint").textContent=bowler.player.name+" is running in…";
   var lineOffset=line==="off"?7:line==="leg"?-7:0;
-  gfxRunup(delivery,lineOffset);
+  gfxRunup(zone,lineOffset,{lengthM:lengthM,speedKph:speedKph});
   playTimeout(function(){
     m.phase="flight";
-    var duration=clamp(980-(bowler.player.bowl-78)*10,700,1050);
+    var duration=Math.round(clamp(1550-speedKph*6.2,600,1100));
     var start=performance.now();
     gfxFlight(duration);
     beep(520,0.07);
@@ -4520,19 +4741,19 @@ function startBowlingDelivery(){
       if(elapsed>=duration){
         m.phase="result";
         var visShot=kind==="six"?"loft":kind==="four"?"drive":
-          kind==="wicket"?(delivery==="bouncer"||delivery==="slower"?"loft":"drive"):"defend";
+          kind==="wicket"?(zone==="bouncer"||zone==="short"?"loft":"drive"):"defend";
         gfxResult(kind,visShot,{
           leave:kind==="wide"||kind==="noball",
-          miss:kind==="dot"&&(delivery==="good"||delivery==="yorker")});
+          miss:kind==="dot"&&(zone==="good"||zone==="yorker")});
         bo.textContent=RESULT_TEXT[kind];
-        $("scene-hint").textContent=DELIVERY_LABEL[delivery]+" · "+LINE_LABEL[line]+" · "+RESULT_TEXT[kind];
+        $("scene-hint").textContent=DELIVERY_LABEL[zone]+" · "+speedKph+" km/h · "+RESULT_TEXT[kind];
         showSceneResult(kind);
-        var feedback="<b>"+DELIVERY_LABEL[delivery]+"</b> · "+LINE_LABEL[line]+" · "+FIELD_LABEL[field]
-          +" · <b>"+RESULT_TEXT[kind]+"</b>";
-        if(repeatCount>=2) feedback+=" Careful — "+esc(striker.player.name)+" is starting to read your "
-          +DELIVERY_LABEL[delivery].toLowerCase()+" ("+(repeatCount+1)+" bowled). Mix it up.";
+        var feedback="<b>"+DELIVERY_LABEL[zone]+"</b> ("+lengthM.toFixed(1)+" m) · <b>"+speedKph+" km/h</b> · "
+          +LINE_LABEL[line]+" · <b>"+RESULT_TEXT[kind]+"</b>";
+        if(repeatCount>=2) feedback+=" Careful — "+esc(striker.player.name)+" is reading that length and speed ("
+          +(repeatCount+1)+" bowled). Change one of them.";
         applyInteractive(kind,
-          bowlingCommentary(delivery,line,kind,striker.player.name,bowler.player.name),feedback);
+          bowlingCommentary(lengthM,speedKph,line,kind,striker.player.name,bowler.player.name),feedback);
         return;
       }
       m.raf=requestAnimationFrame(frame);
@@ -4766,21 +4987,53 @@ Array.prototype.forEach.call(document.querySelectorAll("#shot-grid .choice-btn")
     b.blur();
   });
 });
-Array.prototype.forEach.call(document.querySelectorAll("#delivery-grid .choice-btn"),function(b){
-  b.addEventListener("click",function(){
-    if(S&&S.match){ S.match.delivery=b.getAttribute("data-delivery"); syncChoiceUI(); beep(600,0.06); }
-    b.blur();
+/* Manual length: tap or drag the marker on the pitch */
+(function(){
+  var pitch=$("length-pitch"); if(!pitch) return;
+  var dragging=false;
+  function setFromEvent(e){
+    var m=S&&S.match; if(!m||m.phase!=="ready") return;
+    var r=pitch.getBoundingClientRect();
+    var x=clamp((e.clientX-r.left)/r.width,0,1);
+    m.lengthM=Math.round(clamp((1-x)*11,0.4,10.5)*10)/10;
+    syncBowlUI();
+  }
+  pitch.addEventListener("pointerdown",function(e){
+    dragging=true;
+    try{ pitch.setPointerCapture(e.pointerId); }catch(err){}
+    setFromEvent(e); beep(600,0.05); e.preventDefault();
   });
+  pitch.addEventListener("pointermove",function(e){ if(dragging) setFromEvent(e); });
+  pitch.addEventListener("pointerup",function(){ dragging=false; });
+  pitch.addEventListener("pointercancel",function(){ dragging=false; });
+  pitch.addEventListener("keydown",function(e){
+    var m=S&&S.match; if(!m||m.phase!=="ready") return;
+    if(e.key==="ArrowLeft"){ m.lengthM=clamp(m.lengthM+0.3,0.4,10.5); syncBowlUI(); e.preventDefault(); }
+    if(e.key==="ArrowRight"){ m.lengthM=clamp(m.lengthM-0.3,0.4,10.5); syncBowlUI(); e.preventDefault(); }
+  });
+})();
+/* Manual speed setter */
+$("speed-slider").addEventListener("input",function(e){
+  var m=S&&S.match; if(!m) return;
+  m.speedKph=parseInt(e.target.value,10);
+  syncBowlUI();
+});
+/* Bowler picker (start of over) */
+$("bowler-select").addEventListener("change",function(e){
+  var m=S&&S.match; if(!m||!m.cur) return;
+  var inn=m.cur;
+  if(m.phase!=="ready"||inn.balls%6!==0) return;
+  var found=inn.bowling.filter(function(x){return x.player.id===parseInt(e.target.value,10)})[0];
+  if(found&&found.balls<24&&found.player.id!==inn.lastBowlerId){
+    inn.bowler=found;
+    m.speedForBowlerId=null; /* speed setter resets to the new bowler's pace */
+    m.feedback="<b>"+esc(found.player.name)+"</b> will bowl this over.";
+    renderMatch(); updatePlayPanel(); beep(660,0.07);
+  }
 });
 Array.prototype.forEach.call(document.querySelectorAll("#line-seg button"),function(b){
   b.addEventListener("click",function(){
     if(S&&S.match){ S.match.line=b.getAttribute("data-line"); syncChoiceUI(); }
-    b.blur();
-  });
-});
-Array.prototype.forEach.call(document.querySelectorAll("#field-seg button"),function(b){
-  b.addEventListener("click",function(){
-    if(S&&S.match){ S.match.field=b.getAttribute("data-field"); syncChoiceUI(); }
     b.blur();
   });
 });
