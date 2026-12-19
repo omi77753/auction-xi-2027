@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<!-- Build v19.4 — no-store so phones never serve a stale cached game -->
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<meta name="version" content="19.4" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
@@ -1153,9 +1158,72 @@
     body.match-live-on #match-live.auto .match-grid{width:calc(100vw - 20px)}
     #match-menu{width:min(284px,86vw)}
   }
+
+  /* ================================================================
+     v19.4 — CLEAN DELIVERY SCREEN.
+     1) The old top button row can NEVER render during a match, in
+        any state (batting / bowling / auto): those buttons live
+        only inside the ⋮ menu. !important beats every older rule.
+     2) From the moment a ball is set (Face the ball / Bowl the
+        ball) until the next ball's setup, EVERY control and panel
+        leaves the screen — length selector, speed slider, line,
+        bowler picker, shot buttons, title pill, feedback, drawer
+        and the ⋮ menu itself. Batting keeps only the slim timing
+        meter + scorebug; bowling keeps only the scorebug. The
+        FOUR/SIX/WICKET broadcast banner still plays.
+     ================================================================ */
+  body.match-live-on .audio-bar,
+  body.match-live-on .controls,
+  #match-live .controls{display:none !important}
+
+  #build-version{position:fixed;top:10px;left:10px;z-index:60;pointer-events:none;
+    font-size:.68rem;font-weight:800;letter-spacing:.08em;color:rgba(244,241,230,.85);
+    background:rgba(5,13,26,.66);border:1px solid rgba(255,255,255,.18);
+    border-radius:999px;padding:3px 8px}
+  body.match-live-on .play-head{left:66px}
+  body.delivery-live #build-version{display:none !important}
+
+  body.delivery-live #bat-controls,
+  body.delivery-live #bowl-controls,
+  body.delivery-live .play-head,
+  body.delivery-live #match-menu-wrap,
+  body.delivery-live #play-feedback,
+  body.delivery-live .match-grid,
+  body.delivery-live #play-continue-btn,
+  body.delivery-live #speed-pill,
+  body.delivery-live #pov-label,
+  body.delivery-live #scene-hint,
+  body.delivery-live .audio-bar,
+  body.delivery-live .controls{display:none !important}
+  /* Bowling: no timing meter either — scorebug only.
+     Batting: the slim timing meter stays so you can time the swing. */
+  body.delivery-live #match-live.bowling .timing-wrap{display:none !important}
+  body.delivery-live #match-live.batting .timing-wrap{display:block}
+
+  /* Setup panels: compact on short landscape phones so the length
+     selector, speed slider and Bowl button fit above the scorebug */
+  @media (orientation:landscape) and (max-height:600px){
+    body.match-live-on #bowl-controls{padding:10px}
+    body.match-live-on #bowl-controls .choice-label{margin:7px 0 3px;font-size:.64rem}
+    body.match-live-on #bowl-controls .choice-label:first-child{margin-top:0}
+    body.match-live-on .length-pitch{height:48px}
+    body.match-live-on .length-ends,body.match-live-on .speed-ends{display:none}
+    body.match-live-on .bowl-readout{margin:0 0 5px}
+    body.match-live-on .bowl-readout b{font-size:1.05rem}
+    body.match-live-on .speed-value{font-size:1.25rem;min-width:74px}
+    body.match-live-on #line-seg button{padding:6px 2px;min-height:34px;font-size:.8rem}
+    body.match-live-on .bowler-select{padding:7px 9px;font-size:.86rem}
+    body.match-live-on #bowl-controls .play-action{padding:11px;font-size:1.08rem;margin-top:8px}
+    body.match-live-on #bat-controls{padding:10px}
+    body.match-live-on #bat-controls .play-action{padding:12px;font-size:1.12rem}
+  }
+  @media (orientation:portrait) and (max-width:700px){
+    body.match-live-on .play-head{left:66px;max-width:calc(100vw - 134px)}
+  }
 </style>
 </head>
 <body>
+<div id="build-version" aria-label="Build version 19.4">v19.4</div>
 <div class="wrap">
   <div class="audio-bar">
     <button class="pill" id="landscape-btn" type="button">⛶ Play landscape fullscreen</button>
@@ -2337,7 +2405,8 @@ function show(id){
   ["screen-home","screen-retain","screen-auction","screen-squads","screen-season","screen-champion","screen-match","screen-result"].forEach(function(s){
     $(s).classList.toggle("hidden",s!==id);
   });
-  if(id!=="screen-match"){ document.body.classList.remove("match-live-on"); restoreMatchMenu(); }
+  if(id!=="screen-match"){ document.body.classList.remove("match-live-on");
+    setDeliveryLive(false); restoreMatchMenu(); }
   window.scrollTo(0,0);
 }
 
@@ -3152,6 +3221,7 @@ function startMatch(){
            deliveryCounts:{},phase:"ready",playToken:0,awaitingContinue:false,justWicket:false,feedback:""};
   show("screen-match");
   document.body.classList.remove("match-live-on");
+  setDeliveryLive(false);
   restoreMatchMenu();
   $("toss-box").classList.remove("hidden");
   $("match-live").classList.add("hidden");
@@ -3203,7 +3273,7 @@ function beginMatch(battingFirstId){
   m.phase="ready"; m.awaitingContinue=false; m.justWicket=false; m.deliveryCounts={};
   m.feedback=m.mode==="play"
     ? (battingFirstId===S.userTeamId
-        ? "You're batting first. Face the ball, swing as the marker reaches the green."
+        ? "You're batting first. Pick a shot, face the ball — the panel clears, then tap the pitch to swing as the marker reaches the green."
         : "You're bowling first. Set the length and speed, then bowl.")
     : "Auto simulate on. Open the <b>\u22ee menu</b> to play yourself.";
   $("toss-box").classList.add("hidden");
@@ -3212,6 +3282,7 @@ function beginMatch(battingFirstId){
   $("scorecard-btn").textContent="Scorecard";
   $("scorecard-btn").setAttribute("aria-expanded","false");
   document.body.classList.add("match-live-on");
+  setDeliveryLive(false);
   assembleMatchMenu();
   /* Match start is a tap, so the browser lets us go fullscreen landscape
      on phones/tablets — the match is a wide-screen game. */
@@ -4578,6 +4649,33 @@ function gfxLoop(now){
 }
 requestAnimationFrame(gfxLoop);
 
+/* ---- v19.4 clean delivery screen ----
+   setDeliveryLive(true) the moment a ball is set (Face the ball /
+   Bowl the ball): CSS then hides every control/panel/menu until
+   updatePlayPanel() sets up the next ball and calls it with false.
+   Batting keeps only the slim timing meter + scorebug (tap the
+   pitch or press Space to swing); bowling keeps only the scorebug. */
+function setDeliveryLive(on){
+  document.body.classList.toggle("delivery-live",!!on);
+  var live=$("match-live");
+  if(live) live.classList.toggle("delivery-live",!!on);
+  if(on){
+    closeMatchMenu();
+    if(live) live.classList.remove("drawer-open");
+    var sc=$("scorecard-btn");
+    if(sc){ sc.textContent="Scorecard"; sc.setAttribute("aria-expanded","false"); }
+  }
+}
+/* The ⋮ menu is the ONLY match HUD besides the scorebug: re-assert
+   it whenever match UI refreshes, so the old top button row can
+   never reappear in batting, bowling or auto states. */
+function ensureMatchHUD(){
+  var live=$("match-live");
+  if(!live||live.classList.contains("hidden")) return;
+  if($("screen-match").classList.contains("hidden")) return;
+  document.body.classList.add("match-live-on");
+  assembleMatchMenu();
+}
 
 function playTimeout(fn,ms){
   var m=S.match; if(!m) return;
@@ -4593,10 +4691,13 @@ function cancelPlay(){
   (m.timers||[]).forEach(clearTimeout); m.timers=[];
   if(m.raf) cancelAnimationFrame(m.raf); m.raf=null;
   m.phase="ready";
+  setDeliveryLive(false);
   gfxIdle();
 }
 function updateModeUI(){
+  ensureMatchHUD();
   var m=S&&S.match, mode=m?m.mode:preferredMatchMode;
+  if(mode==="auto") setDeliveryLive(false);
   Array.prototype.forEach.call(document.querySelectorAll("#mode-seg button"),function(b){
     b.classList.toggle("on",b.getAttribute("data-mode")===mode);
   });
@@ -4706,6 +4807,9 @@ function resetScene(){
 }
 function updatePlayPanel(){
   var m=S&&S.match; if(!m||!m.cur||m.mode!=="play") return;
+  /* Next ball setup: controls come back only now */
+  setDeliveryLive(false);
+  ensureMatchHUD();
   m.phase="ready";
   var inn=m.cur, striker=inn.batting[inn.striker], bowler=inn.bowler;
   var batting=userBatting(inn);
@@ -4841,6 +4945,11 @@ function battingCommentary(shot,tier,kind,batName,bowlName){
 function startBattingDelivery(){
   var m=S.match, inn=m.cur;
   m.phase="runup"; m.justWicket=false;
+  /* Ball is set: shot panel and everything else leave the screen
+     until the next ball — only timing meter + scorebug stay */
+  $("match-live").classList.add("batting");
+  $("match-live").classList.remove("bowling");
+  setDeliveryLive(true);
   $("next-batter-box").classList.add("hidden");
   m.lockedShot=m.shot;
   resetScene();
@@ -4996,6 +5105,11 @@ function bowlingCommentary(lengthM,speedKph,line,kind,batName,bowlName){
 function startBowlingDelivery(){
   var m=S.match, inn=m.cur;
   m.phase="runup";
+  /* Ball is set: length selector, speed slider, line, bowler
+     picker and menu leave the screen until the next ball */
+  $("match-live").classList.add("bowling");
+  $("match-live").classList.remove("batting");
+  setDeliveryLive(true);
   var lengthM=m.lengthM, speedKph=m.speedKph, line=m.line;
   var zone=lengthZone(lengthM);
   var repeatKey=zone+"|"+Math.round(speedKph/10)+"|"+line;
@@ -5323,7 +5437,7 @@ Array.prototype.forEach.call(document.querySelectorAll("#mode-seg button"),funct
 });
 Array.prototype.forEach.call(document.querySelectorAll("#shot-grid .choice-btn"),function(b){
   b.addEventListener("click",function(){
-    if(S&&S.match){ S.match.shot=b.getAttribute("data-shot"); syncChoiceUI(); beep(600,0.06); }
+    if(S&&S.match&&S.match.phase==="ready"){ S.match.shot=b.getAttribute("data-shot"); syncChoiceUI(); beep(600,0.06); }
     b.blur();
   });
 });
@@ -5354,7 +5468,7 @@ Array.prototype.forEach.call(document.querySelectorAll("#shot-grid .choice-btn")
 })();
 /* Manual speed setter */
 $("speed-slider").addEventListener("input",function(e){
-  var m=S&&S.match; if(!m) return;
+  var m=S&&S.match; if(!m||m.phase!=="ready") return;
   m.speedKph=parseInt(e.target.value,10);
   syncBowlUI();
 });
@@ -5373,7 +5487,7 @@ $("bowler-select").addEventListener("change",function(e){
 });
 Array.prototype.forEach.call(document.querySelectorAll("#line-seg button"),function(b){
   b.addEventListener("click",function(){
-    if(S&&S.match){ S.match.line=b.getAttribute("data-line"); syncChoiceUI(); }
+    if(S&&S.match&&S.match.phase==="ready"){ S.match.line=b.getAttribute("data-line"); syncChoiceUI(); }
     b.blur();
   });
 });
