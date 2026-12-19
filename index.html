@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<!-- Build v19.4 — no-store so phones never serve a stale cached game -->
+<!-- Build v19.5 — no-store so phones never serve a stale cached game -->
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="version" content="19.4" />
+<meta name="version" content="19.5" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
@@ -1220,10 +1220,83 @@
   @media (orientation:portrait) and (max-width:700px){
     body.match-live-on .play-head{left:66px;max-width:calc(100vw - 134px)}
   }
+
+  /* ================================================================
+     v19.5 — SMALL, COLLAPSIBLE SETUP PANEL. NO TEXT COMMENTARY.
+     1) The batting/bowling setup panel is compact: no section
+        labels (the readout and buttons label themselves), short
+        length pitch, slim rows — it no longer covers the right
+        side of the pitch. A Hide/Show toggle collapses it to a
+        summary chip + the Bowl/Face button, so the whole pitch
+        is visible once the ball is set.
+     2) Tapping Bowl/Face hides the panel in the same tap (see
+        pitchAction + setDeliveryLive) — it stays gone through
+        run-up, delivery and result until the next ball's setup.
+        During the ball only the bottom scorebug remains (plus
+        the slim timing meter when batting).
+     3) The left-side feedback/commentary text pill is removed
+        entirely — commentary is audio only.
+     ================================================================ */
+  #play-feedback{display:none !important}
+  .panel-top{display:flex;align-items:center;justify-content:space-between;
+    gap:8px;margin:0 0 6px}
+  .panel-summary{font-size:.8rem;font-weight:800;color:var(--gold2);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .panel-collapse{flex:none;min-height:28px;padding:4px 11px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.07);
+    color:var(--ink);font:inherit;font-size:.74rem;font-weight:800;cursor:pointer}
+  .panel-collapse:active{background:rgba(245,197,66,.85);color:#231a02}
+  #bat-controls.collapsed > *:not(.panel-top):not(#bat-action-btn),
+  #bowl-controls.collapsed > *:not(.panel-top):not(#bowl-action-btn){
+    display:none !important}
+  body.match-live-on #bat-controls,body.match-live-on #bowl-controls{
+    width:min(236px,30vw);padding:9px 10px;bottom:82px;right:12px;
+    max-height:calc(100dvh - 98px);overflow-y:auto;border-radius:16px}
+  body.match-live-on #bat-controls.collapsed,
+  body.match-live-on #bowl-controls.collapsed{width:min(224px,30vw)}
+  body.match-live-on #bowl-controls .choice-label{display:none}
+  body.match-live-on .length-ends,body.match-live-on .speed-ends{
+    display:none !important}
+  body.match-live-on .length-pitch{height:48px;margin-top:4px}
+  body.match-live-on .length-strip{height:32px}
+  body.match-live-on .length-zone span{font-size:.52rem;bottom:6px}
+  body.match-live-on .length-marker{width:20px;height:20px}
+  body.match-live-on .bowl-readout{margin:0;font-size:.82rem;gap:6px}
+  body.match-live-on .bowl-readout b{font-size:.98rem;white-space:nowrap}
+  body.match-live-on .bowl-readout span{white-space:nowrap}
+  body.match-live-on .speed-row{margin-top:7px;gap:8px}
+  body.match-live-on .speed-value{font-size:1.18rem;min-width:70px}
+  body.match-live-on input.speed-slider::-webkit-slider-thumb{
+    width:20px;height:20px}
+  body.match-live-on #line-seg{margin-top:7px}
+  body.match-live-on #line-seg button{padding:5px 1px;min-height:30px;
+    font-size:.72rem}
+  body.match-live-on .bowler-select{margin-top:7px;padding:6px 8px;
+    font-size:.84rem;min-height:32px}
+  body.match-live-on #bowl-controls .play-action,
+  body.match-live-on #bat-controls .play-action{
+    margin-top:8px;padding:11px;font-size:1.08rem}
+  body.match-live-on .choice-btn{min-height:42px}
+  body.match-live-on #play-continue-btn{bottom:82px;width:min(236px,30vw)}
+  @media (orientation:landscape) and (max-height:420px){
+    body.match-live-on #bat-controls,body.match-live-on #bowl-controls{
+      bottom:78px;padding:8px 9px;max-height:calc(100dvh - 90px)}
+    body.match-live-on .length-pitch{height:38px}
+    body.match-live-on .panel-top{margin-bottom:4px}
+    body.match-live-on #bowl-controls .play-action,
+    body.match-live-on #bat-controls .play-action{padding:9px;font-size:1rem}
+    body.match-live-on .choice-btn{min-height:38px}
+  }
+  @media (orientation:portrait) and (max-width:700px){
+    body.match-live-on #bat-controls,body.match-live-on #bowl-controls{
+      left:auto;right:10px;width:min(252px,74vw);bottom:82px;max-height:54dvh}
+    body.match-live-on #bat-controls.collapsed,
+    body.match-live-on #bowl-controls.collapsed{width:min(224px,74vw)}
+  }
 </style>
 </head>
 <body>
-<div id="build-version" aria-label="Build version 19.4">v19.4</div>
+<div id="build-version" aria-label="Build version 19.5">v19.5</div>
 <div class="wrap">
   <div class="audio-bar">
     <button class="pill" id="landscape-btn" type="button">⛶ Play landscape fullscreen</button>
@@ -1582,6 +1655,7 @@
         </div>
 
         <div id="bat-controls">
+          <div class="panel-top"><span class="panel-summary" id="bat-summary">Drive</span><button type="button" class="panel-collapse" id="bat-collapse-btn" aria-expanded="true" aria-controls="bat-controls">Hide</button></div>
           <div class="choice-label shot-label">Choose your shot</div>
           <div class="choice-grid shots" id="shot-grid">
             <button type="button" class="choice-btn" data-shot="defend"><b>Defend</b><span>Safe · dot or single, rarely out</span></button>
@@ -1597,8 +1671,9 @@
         </div>
 
         <div id="bowl-controls" class="hidden">
+          <div class="panel-top"><span class="panel-summary" id="bowl-summary">Good length · 140 km/h</span><button type="button" class="panel-collapse" id="bowl-collapse-btn" aria-expanded="true" aria-controls="bowl-controls">Hide</button></div>
           <div class="choice-label">Length — drag on the pitch</div>
-          <div class="bowl-readout"><b id="length-name">Good length</b><span id="length-metres">4.2 m from the stumps</span></div>
+          <div class="bowl-readout"><b id="length-name">Good length</b><span id="length-metres">4.2 m</span></div>
           <div class="length-pitch" id="length-pitch" role="slider" tabindex="0"
                aria-label="Ball length. Drag to set where the ball pitches, from bouncer to yorker."
                aria-valuemin="0" aria-valuemax="11" aria-valuenow="4.2" aria-valuetext="Good length, 4.2 metres from the stumps">
@@ -1625,7 +1700,7 @@
           <div class="choice-label">Line</div>
           <div class="seg wrap-seg" id="line-seg">
             <button type="button" data-line="off" class="on">Outside off</button>
-            <button type="button" data-line="stumps">At the stumps</button>
+            <button type="button" data-line="stumps">Stumps</button>
             <button type="button" data-line="leg">Leg side</button>
           </div>
 
@@ -1637,7 +1712,7 @@
         </div>
 
         <button class="btn btn-gold play-action hidden" id="play-continue-btn" type="button">Start the 2nd innings</button>
-        <p id="play-feedback" aria-live="polite"></p>
+        <!-- No on-screen commentary/feedback text: commentary is audio only -->
       </div>
 
       <div class="match-grid" id="match-drawer">
@@ -4611,8 +4686,6 @@ function gfxLoop(now){
   if(!T3){
     try{ T3=t3Init(gfxCanvas); }
     catch(e){
-      var fb=$("play-feedback");
-      if(fb) fb.textContent="3D could not start on this device — gameplay still works.";
       window.THREE=null; return;
     }
   }
@@ -4649,12 +4722,27 @@ function gfxLoop(now){
 }
 requestAnimationFrame(gfxLoop);
 
-/* ---- v19.4 clean delivery screen ----
-   setDeliveryLive(true) the moment a ball is set (Face the ball /
-   Bowl the ball): CSS then hides every control/panel/menu until
-   updatePlayPanel() sets up the next ball and calls it with false.
-   Batting keeps only the slim timing meter + scorebug (tap the
-   pitch or press Space to swing); bowling keeps only the scorebug. */
+/* ---- v19.5 clean delivery screen ----
+   setDeliveryLive(true) in the SAME tap that sets a ball (Face the
+   ball / Bowl the ball — pitchAction calls it before dispatching,
+   and both delivery starters call it first): CSS then hides every
+   control/panel/menu until updatePlayPanel() sets up the next ball
+   and calls it with false. Batting keeps only the slim timing
+   meter + scorebug (tap the pitch or press Space to swing);
+   bowling keeps only the bottom scorebug. No commentary text is
+   shown anywhere — commentary is audio only. */
+function setPanelCollapsed(panelId,btnId,collapsed){
+  var panel=$(panelId), btn=$(btnId);
+  if(panel) panel.classList.toggle("collapsed",!!collapsed);
+  if(btn){
+    btn.textContent=collapsed?"Show":"Hide";
+    btn.setAttribute("aria-expanded",collapsed?"false":"true");
+  }
+}
+function expandSetupPanels(){
+  setPanelCollapsed("bat-controls","bat-collapse-btn",false);
+  setPanelCollapsed("bowl-controls","bowl-collapse-btn",false);
+}
 function setDeliveryLive(on){
   document.body.classList.toggle("delivery-live",!!on);
   var live=$("match-live");
@@ -4738,6 +4826,8 @@ function syncChoiceUI(){
   Array.prototype.forEach.call(document.querySelectorAll("#shot-grid .choice-btn"),function(b){
     b.classList.toggle("on",b.getAttribute("data-shot")===m.shot);
   });
+  var bs=$("bat-summary");
+  if(bs) bs.textContent=SHOT_LABEL[m.shot]||m.shot;
   Array.prototype.forEach.call(document.querySelectorAll("#line-seg button"),function(b){
     b.classList.toggle("on",b.getAttribute("data-line")===m.line);
   });
@@ -4758,7 +4848,7 @@ function syncBowlUI(){
   if(marker) marker.style.left=((1-m.lengthM/11)*100)+"%";
   var name=DELIVERY_LABEL[m.delivery];
   if($("length-name")) $("length-name").textContent=name;
-  if($("length-metres")) $("length-metres").textContent=m.lengthM.toFixed(1)+" m from stumps";
+  if($("length-metres")) $("length-metres").textContent=m.lengthM.toFixed(1)+" m";
   var pitch=$("length-pitch");
   if(pitch){
     pitch.setAttribute("aria-valuenow",m.lengthM.toFixed(1));
@@ -4769,6 +4859,8 @@ function syncBowlUI(){
     slider.min=type.min; slider.max=type.max; slider.value=m.speedKph;
   }
   if($("speed-value")) $("speed-value").textContent=m.speedKph;
+  var ws=$("bowl-summary");
+  if(ws) ws.textContent=name+" · "+m.speedKph+" km/h";
   if($("speed-min")) $("speed-min").textContent=type.min+" · slower";
   if($("speed-max")) $("speed-max").textContent=type.max+" · full pace";
   if($("speed-type")) $("speed-type").textContent=type.label;
@@ -4807,8 +4899,9 @@ function resetScene(){
 }
 function updatePlayPanel(){
   var m=S&&S.match; if(!m||!m.cur||m.mode!=="play") return;
-  /* Next ball setup: controls come back only now */
+  /* Next ball setup: controls come back only now, expanded */
   setDeliveryLive(false);
+  expandSetupPanels();
   ensureMatchHUD();
   m.phase="ready";
   var inn=m.cur, striker=inn.batting[inn.striker], bowler=inn.bowler;
@@ -4853,7 +4946,8 @@ function updatePlayPanel(){
     if(!batting) renderBowlerChips();
     renderNextBatter();
   }
-  $("play-feedback").innerHTML=m.feedback||"";
+  /* m.feedback is kept for state only — never shown as text;
+     the result is called by the audio commentary. */
 }
 function showSceneResult(kind){
   var el=$("scene-result");
@@ -4871,8 +4965,7 @@ function applyInteractive(kind,text,feedback){
     m.awaitingContinue=true; m.breakTicks=0;
     feedback+=" <b>Innings break:</b> "+esc(teamDef(m.cur.batId).name)+" need <b>"+m.cur.target+"</b> to win.";
   }
-  m.feedback=feedback;
-  $("play-feedback").innerHTML=feedback;
+  m.feedback=feedback; /* state only — audio commentary, no text pill */
   gfxSync(true); /* score bug updates now; name plates change with the next ball */
   playTimeout(function(){
     if(m.done) return;
@@ -4943,13 +5036,13 @@ function battingCommentary(shot,tier,kind,batName,bowlName){
     "Into the gap, and they'll take "+runs+"."]);
 }
 function startBattingDelivery(){
+  setDeliveryLive(true); /* first: panel gone before anything else */
   var m=S.match, inn=m.cur;
   m.phase="runup"; m.justWicket=false;
   /* Ball is set: shot panel and everything else leave the screen
      until the next ball — only timing meter + scorebug stay */
   $("match-live").classList.add("batting");
   $("match-live").classList.remove("bowling");
-  setDeliveryLive(true);
   $("next-batter-box").classList.add("hidden");
   m.lockedShot=m.shot;
   resetScene();
@@ -5103,13 +5196,13 @@ function bowlingCommentary(lengthM,speedKph,line,kind,batName,bowlName){
     "Nudged into the gap, "+runs+" to "+bats+"."]);
 }
 function startBowlingDelivery(){
+  setDeliveryLive(true); /* first: panel gone before anything else */
   var m=S.match, inn=m.cur;
   m.phase="runup";
   /* Ball is set: length selector, speed slider, line, bowler
      picker and menu leave the screen until the next ball */
   $("match-live").classList.add("bowling");
   $("match-live").classList.remove("batting");
-  setDeliveryLive(true);
   var lengthM=m.lengthM, speedKph=m.speedKph, line=m.line;
   var zone=lengthZone(lengthM);
   var repeatKey=zone+"|"+Math.round(speedKph/10)+"|"+line;
@@ -5161,6 +5254,10 @@ function pitchAction(){
   if(m.awaitingContinue){ m.awaitingContinue=false; updatePlayPanel(); return; }
   if(m.phase==="flight"&&userBatting(m.cur)){ swingBat(); return; }
   if(m.phase!=="ready") return;
+  /* The ball is set NOW: hide the setup panel (length, speed, line,
+     shot buttons, menus) in this same tap, before the run-up even
+     starts. It returns only at the next ball's setup. */
+  setDeliveryLive(true);
   if(userBatting(m.cur)) startBattingDelivery(); else startBowlingDelivery();
 }
 
@@ -5493,6 +5590,18 @@ Array.prototype.forEach.call(document.querySelectorAll("#line-seg button"),funct
 });
 $("bat-action-btn").addEventListener("click",function(e){ pitchAction(); e.currentTarget.blur(); });
 $("bowl-action-btn").addEventListener("click",function(e){ pitchAction(); e.currentTarget.blur(); });
+/* Collapse the setup panel to its summary + Bowl/Face button once
+   the ball is set, so the full pitch is visible before bowling */
+$("bat-collapse-btn").addEventListener("click",function(e){
+  setPanelCollapsed("bat-controls","bat-collapse-btn",
+    !$("bat-controls").classList.contains("collapsed"));
+  beep(660,0.05); e.currentTarget.blur();
+});
+$("bowl-collapse-btn").addEventListener("click",function(e){
+  setPanelCollapsed("bowl-controls","bowl-collapse-btn",
+    !$("bowl-controls").classList.contains("collapsed"));
+  beep(660,0.05); e.currentTarget.blur();
+});
 $("pitch").addEventListener("click",function(){ pitchAction(); });
 $("play-continue-btn").addEventListener("click",function(e){
   if(S&&S.match){ S.match.awaitingContinue=false; updatePlayPanel(); }
