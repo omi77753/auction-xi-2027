@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<!-- Build v19.5 — no-store so phones never serve a stale cached game -->
+<!-- Build v19.6 — no-store so phones never serve a stale cached game -->
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="version" content="19.5" />
+<meta name="version" content="19.6" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
@@ -1293,10 +1293,125 @@
     body.match-live-on #bat-controls.collapsed,
     body.match-live-on #bowl-controls.collapsed{width:min(224px,74vw)}
   }
+
+  /* ================================================================
+     v19.6 — BATTING CONTROLS THAT ACTUALLY SWING.
+     Root cause of "the batter isn't taking the shot": the old SWING
+     button lived inside the setup panel, which v19.4/v19.5 hide the
+     moment a ball is set — so during the delivery there was no
+     button at all, only an unlabelled pitch tap.
+     Now, in Joystick mode: a direction joystick (bottom-left, drag
+     to aim: straight / cover / point / square leg / fine leg /
+     midwicket…) plus a big HIT button (bottom-right) that stays
+     visible through run-up and flight. In Swipe mode both hide and
+     you swipe (direction = shot direction, speed/length = power,
+     timing = when the swipe starts) with a trail arrow. Tap
+     anywhere / Space swing in both modes. The slim timing meter
+     moves right of the joystick so nothing overlaps.
+     ================================================================ */
+  #match-live{touch-action:none}
+  #match-menu,#bat-controls,#bowl-controls,.match-grid{touch-action:pan-y}
+  #bat-joystick-wrap,#hit-btn,#swipe-hint{display:none}
+  #match-live.aim-on #bat-joystick-wrap{display:block}
+  #match-live.hit-on #hit-btn{display:grid}
+  #match-live.swipe-hint-on #swipe-hint{display:flex}
+  #bat-joystick-wrap{position:absolute;left:14px;z-index:46;width:128px;text-align:center;
+    bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #joy-label{display:inline-block;max-width:128px;margin:0 0 6px;padding:3px 12px;border-radius:999px;
+    background:rgba(5,13,26,.78);border:1px solid rgba(245,197,66,.55);color:var(--gold2);
+    font-family:"Barlow Condensed";font-weight:700;letter-spacing:.1em;font-size:.92rem;
+    text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bat-joystick{position:relative;width:124px;height:124px;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,rgba(56,189,248,.20),rgba(5,13,26,.72) 68%);
+    border:2px solid rgba(255,255,255,.32);box-shadow:0 14px 34px rgba(0,0,0,.55),
+    inset 0 0 0 10px rgba(255,255,255,.045),inset 0 0 34px rgba(0,0,0,.55);
+    touch-action:none;cursor:grab;outline:none}
+  #bat-joystick:focus-visible{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,197,66,.5)}
+  #bat-joystick:active{cursor:grabbing}
+  #bat-joystick::before,#bat-joystick::after{content:"";position:absolute;background:rgba(255,255,255,.16)}
+  #bat-joystick::before{left:50%;top:9px;bottom:9px;width:1px}
+  #bat-joystick::after{top:50%;left:9px;right:9px;height:1px}
+  .joy-tick{position:absolute;color:rgba(244,241,230,.75);font-size:.72rem;line-height:1;pointer-events:none}
+  .joy-tick.up{top:6px;left:50%;transform:translateX(-50%)}
+  .joy-tick.down{bottom:6px;left:50%;transform:translateX(-50%)}
+  .joy-tick.left{left:7px;top:50%;transform:translateY(-50%)}
+  .joy-tick.right{right:7px;top:50%;transform:translateY(-50%)}
+  #joy-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;
+    background:radial-gradient(circle at 36% 30%,#fff3cf,var(--gold) 55%,#b7791f);
+    border:2px solid rgba(255,255,255,.75);box-shadow:0 8px 20px rgba(0,0,0,.55)}
+  #joy-knob::after{content:"🏏";position:absolute;inset:0;display:grid;place-items:center;font-size:1.25rem}
+  #hit-btn{position:absolute;right:16px;z-index:47;width:112px;height:112px;border-radius:50%;
+    bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    place-items:center;align-content:center;gap:0;padding:0;cursor:pointer;touch-action:none;
+    font-family:inherit;color:#fff;border:3px solid rgba(255,255,255,.8);
+    background:radial-gradient(circle at 36% 28%,#fca5a5,#dc2626 58%,#7f1d1d);
+    box-shadow:0 16px 38px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.45)}
+  #hit-btn:active{transform:scale(.94)}
+  #hit-btn-main{font-family:"Barlow Condensed";font-weight:700;font-size:2.15rem;line-height:.95;
+    letter-spacing:.08em;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+  #hit-btn-sub{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+  #hit-btn.waiting{background:radial-gradient(circle at 36% 28%,#fde68a,#d97706 60%,#78350f)}
+  #hit-btn.armed{animation:hitPulse .62s ease-in-out infinite alternate}
+  @keyframes hitPulse{from{box-shadow:0 16px 38px rgba(0,0,0,.6),0 0 0 0 rgba(240,82,79,.75)}
+    to{box-shadow:0 16px 38px rgba(0,0,0,.6),0 0 0 17px rgba(240,82,79,0)}}
+  #hit-btn.shake{animation:hitShake .3s ease}
+  @keyframes hitShake{25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+  #swipe-hint{position:absolute;right:16px;z-index:46;align-items:center;gap:8px;
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:12px 18px;border-radius:999px;background:rgba(5,13,26,.8);
+    border:2px solid rgba(245,197,66,.7);color:var(--gold2);pointer-events:none;
+    font-family:"Barlow Condensed";font-weight:700;letter-spacing:.1em;font-size:1.15rem}
+  #swipe-hint.armed{animation:hitPulse .62s ease-in-out infinite alternate}
+  /* swipe trail arrow (follows the finger, fades after the shot) */
+  #swipe-trail{position:fixed;left:0;top:0;z-index:88;width:0;height:6px;border-radius:99px;
+    background:linear-gradient(90deg,rgba(245,197,66,.15),var(--gold));
+    transform-origin:0 50%;pointer-events:none;opacity:0}
+  #swipe-trail.show{opacity:1}
+  #swipe-trail::after{content:"";position:absolute;right:-3px;top:50%;transform:translateY(-50%);
+    border-left:20px solid var(--gold);border-top:11px solid transparent;border-bottom:11px solid transparent}
+  #swipe-trail-label{position:absolute;right:8px;top:-34px;transform:rotate(0deg);white-space:nowrap;
+    padding:3px 11px;border-radius:999px;background:rgba(5,13,26,.88);color:var(--gold2);
+    border:1px solid rgba(245,197,66,.6);font-family:"Barlow Condensed";font-weight:700;
+    letter-spacing:.08em;font-size:.95rem;text-transform:uppercase}
+  /* timing meter sits right of the joystick, clear of both thumbs */
+  body.match-live-on #match-live.batting .timing-wrap{left:152px}
+  body[data-control-scheme="swipe"] #shot-grid{display:none}
+  body[data-control-scheme="swipe"].match-live-on #match-live.batting .timing-wrap{left:12px}
+  /* control-scheme picker (home + toss + ⋮ menu) */
+  .scheme-card{margin:18px 0 4px;padding:16px 18px;border-radius:16px;text-align:left;
+    background:rgba(16,31,56,.82);border:1px solid rgba(245,197,66,.35)}
+  .scheme-card h3{margin:0 0 4px;font-size:1.08rem}
+  .scheme-card p{margin:0 0 12px;color:var(--muted);line-height:1.5;font-size:.94rem}
+  .scheme-seg{display:flex;gap:4px;padding:4px;border-radius:999px;max-width:520px;
+    background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.16)}
+  .scheme-seg button{flex:1;min-height:46px;border:0;border-radius:999px;cursor:pointer;
+    background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:.98rem;padding:9px 10px}
+  .scheme-seg button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a02}
+  .toss-scheme{max-width:520px;margin:14px auto 2px;text-align:center}
+  .toss-scheme .scheme-seg{margin:0 auto}
+  .toss-scheme p{margin:8px 0 0}
+  @media (orientation:landscape) and (max-height:460px){
+    #bat-joystick-wrap{width:112px;bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #bat-joystick{width:108px;height:108px}
+    #joy-knob{width:46px;height:46px}
+    #hit-btn{width:98px;height:98px;bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #hit-btn-main{font-size:1.9rem}
+    body.match-live-on #match-live.batting .timing-wrap{left:136px}
+  }
+  @media (orientation:portrait) and (max-width:700px){
+    #bat-joystick-wrap{left:10px;width:112px}
+    #bat-joystick{width:108px;height:108px}
+    #hit-btn{right:10px;width:98px;height:98px}
+    body.match-live-on #match-live.batting .timing-wrap{left:132px;top:104px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    #hit-btn.armed,#swipe-hint.armed,#hit-btn.shake{animation:none}
+  }
 </style>
 </head>
 <body>
-<div id="build-version" aria-label="Build version 19.5">v19.5</div>
+<div id="build-version" aria-label="Build version 19.6">v19.6</div>
 <div class="wrap">
   <div class="audio-bar">
     <button class="pill" id="landscape-btn" type="button">⛶ Play landscape fullscreen</button>
@@ -1356,8 +1471,18 @@
       <div class="step"><div class="num">03</div><h3>Play The Match</h3>
         <p>Actually bat and bowl yourself in <b>real 3D</b> — the <b>batter's POV</b> behind the stumps when you bat,
           the <b>bowler's POV</b> over his shoulder when you bowl, with a TV scorebug along the bottom.
-          Best played in <b>landscape</b>. Time your shots for fours and sixes, and set your own length and speed
-          when bowling — or switch to auto-simulate for a fast result.</p></div>
+          Best played in <b>landscape</b>. Aim your shots with the <b>joystick</b> and tap <b>HIT</b>,
+          or <b>swipe</b> in the direction you want the ball to go — and set your own length and speed
+          when bowling, or switch to auto-simulate for a fast result.</p></div>
+    </div>
+
+    <div class="scheme-card">
+      <h3>🏏 Batting controls</h3>
+      <p class="scheme-desc">Joystick: drag the stick to aim (cover, point, square leg…), then tap the big HIT button as the ball arrives.</p>
+      <div class="scheme-seg" role="group" aria-label="Batting control scheme">
+        <button type="button" data-scheme="joystick" class="on" aria-pressed="true">🕹️ Joystick + HIT</button>
+        <button type="button" data-scheme="swipe" aria-pressed="false">👆 Swipe shots</button>
+      </div>
     </div>
 
     <h2 class="pick-title">Pick your team</h2>
@@ -1580,6 +1705,13 @@
       <h2 class="cond" style="font-size:2.2rem;margin:12px 0 2px;text-transform:uppercase" id="toss-title">The Toss</h2>
       <p class="muted" id="toss-text">Call it in the air.</p>
       <p class="small muted" style="margin:0">Then you bat and bowl yourself in 3D — batter POV when batting, bowler POV when bowling. Landscape works best.</p>
+      <div class="toss-scheme">
+        <div class="scheme-seg" role="group" aria-label="Batting control scheme">
+          <button type="button" data-scheme="joystick" class="on" aria-pressed="true">🕹️ Joystick + HIT</button>
+          <button type="button" data-scheme="swipe" aria-pressed="false">👆 Swipe shots</button>
+        </div>
+        <p class="small muted scheme-desc">Joystick: drag the stick to aim, then tap the big HIT button as the ball arrives.</p>
+      </div>
       <div class="coin" id="coin">?</div>
       <div id="toss-actions" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
         <button class="btn btn-gold" id="call-heads" type="button">Heads</button>
@@ -1667,7 +1799,7 @@
             <div class="bowler-chips" id="next-batter-chips"></div>
           </div>
           <button class="btn btn-gold play-action" id="bat-action-btn" type="button">Face the ball</button>
-          <p class="small muted bat-note" style="margin:9px 0 0;text-align:center">Tap the pitch, the big button, or press <b>Space</b> to swing. Keys 1 · 2 · 3 pick the shot.</p>
+          <p class="small muted bat-note" id="bat-note" style="margin:9px 0 0;text-align:center">Drag the joystick to aim, face the ball, then tap <b>HIT</b> — or tap anywhere / swipe / press <b>Space</b> to swing.</p>
         </div>
 
         <div id="bowl-controls" class="hidden">
@@ -1714,6 +1846,22 @@
         <button class="btn btn-gold play-action hidden" id="play-continue-btn" type="button">Start the 2nd innings</button>
         <!-- No on-screen commentary/feedback text: commentary is audio only -->
       </div>
+
+      <div id="bat-joystick-wrap">
+        <div id="joy-label">Straight</div>
+        <div id="bat-joystick" role="slider" tabindex="0"
+             aria-label="Shot direction joystick. Drag to choose where to hit the ball: straight, cover, point, square leg, fine leg or midwicket."
+             aria-valuetext="Straight">
+          <span class="joy-tick up">▲</span><span class="joy-tick left">◀</span>
+          <span class="joy-tick right">▶</span><span class="joy-tick down">▼</span>
+          <div id="joy-knob"></div>
+        </div>
+      </div>
+      <button id="hit-btn" type="button" aria-label="Hit the ball">
+        <span id="hit-btn-main">HIT</span><span id="hit-btn-sub">tap to swing</span>
+      </button>
+      <div id="swipe-hint" aria-hidden="true">👆 SWIPE TO HIT</div>
+      <div id="swipe-trail" aria-hidden="true"><span id="swipe-trail-label">Cover</span></div>
 
       <div class="match-grid" id="match-drawer">
         <div class="card"><h3>Ball by ball</h3><div class="feed" id="feed"></div></div>
@@ -3293,11 +3441,13 @@ var preferredMatchMode="play";
 function startMatch(){
   S.match={oppId:S.oppId,innings:[],cur:null,mode:preferredMatchMode,playing:false,speed:450,timer:null,
            done:false,breakTicks:0,shot:"drive",delivery:"good",lengthM:4.2,speedKph:140,speedForBowlerId:null,line:"off",
-           deliveryCounts:{},phase:"ready",playToken:0,awaitingContinue:false,justWicket:false,feedback:""};
+           deliveryCounts:{},phase:"ready",playToken:0,awaitingContinue:false,justWicket:false,feedback:"",
+           aim:{x:0,y:-1,mag:0,label:"Straight",power:0.55},pendingSwing:null};
   show("screen-match");
   document.body.classList.remove("match-live-on");
   setDeliveryLive(false);
   restoreMatchMenu();
+  syncBatControls();
   $("toss-box").classList.remove("hidden");
   $("match-live").classList.add("hidden");
   $("coin").textContent="?"; $("coin").classList.remove("spin");
@@ -3348,7 +3498,7 @@ function beginMatch(battingFirstId){
   m.phase="ready"; m.awaitingContinue=false; m.justWicket=false; m.deliveryCounts={};
   m.feedback=m.mode==="play"
     ? (battingFirstId===S.userTeamId
-        ? "You're batting first. Pick a shot, face the ball — the panel clears, then tap the pitch to swing as the marker reaches the green."
+        ? "You're batting first. Aim with the joystick or swipe, face the ball, then tap HIT as the marker reaches the green."
         : "You're bowling first. Set the length and speed, then bowl.")
     : "Auto simulate on. Open the <b>\u22ee menu</b> to play yourself.";
   $("toss-box").classList.add("hidden");
@@ -3673,6 +3823,52 @@ function pickWeighted(p){
   return "one";
 }
 var SHOT_LABEL={defend:"Defend",drive:"Drive",loft:"Loft / Big hit"};
+/* ---- v19.6 batting aim: joystick direction + swipe shots ----
+   Aim is a screen vector: up = straight down the ground, left =
+   off side (cover / point / third man), right = leg side
+   (midwicket / square leg / fine leg), down = behind the keeper.
+   World dir for the 3D scene: x = aim.x, z = aim.y (striker z=+9,
+   bowler z=-9, camera behind the striker). Fielder positions are
+   shared between the outcome maths and the 3D scene, so hitting
+   straight at a fielder really is worse than finding the gap. */
+var FIELDER_SPOTS=[[3.7,13.4],[-14,5],[-13,-3],[-7.5,-16.5],[7.5,-16.5],[15,6],[12.5,16.5],[-12.5,17]];
+var AIM_SECTORS=["Straight","Midwicket","Square leg","Fine leg","Behind keeper",
+                 "Third man","Point","Cover"];
+function aimLabelFor(x,y){
+  if(Math.hypot(x,y)<0.18) return "Straight";
+  var deg=Math.atan2(x,-y)*180/Math.PI; /* 0=straight, +clockwise (leg side) */
+  var idx=Math.round(deg/45); idx=((idx%8)+8)%8;
+  return AIM_SECTORS[idx];
+}
+function aimWorldDir(aim){
+  if(!aim||Math.hypot(aim.x,aim.y)<0.18) return {x:0,z:-1};
+  var len=Math.hypot(aim.x,aim.y);
+  return {x:aim.x/len,z:aim.y/len};
+}
+function nearestFielderInfo(dir){
+  var ox=0.4,oz=8.8,best=null;
+  FIELDER_SPOTS.forEach(function(sp,idx){
+    var vx=sp[0]-ox,vz=sp[1]-oz,dist=Math.hypot(vx,vz);
+    var dot=clamp((vx*dir.x+vz*dir.z)/dist,-1,1);
+    var angle=Math.acos(dot)*180/Math.PI;
+    if(!best||angle<best.angle) best={idx:idx,angle:angle,dist:dist,x:sp[0],z:sp[1]};
+  });
+  /* gap: 0 = straight at the fielder, 1 = wide open gap */
+  best.gap=clamp((best.angle-4)/14,0,1); /* ~13deg off a fielder is a real gap */
+  return best;
+}
+function ensureAim(m){
+  if(!m.aim) m.aim={x:0,y:-1,mag:0,label:"Straight",power:0.55};
+  return m.aim;
+}
+/* control scheme: "joystick" (stick + HIT) or "swipe", saved on device */
+var SCHEME_KEY="auctionXI.controlScheme.v1";
+var controlScheme="joystick";
+try{
+  var savedScheme=localStorage.getItem(SCHEME_KEY);
+  if(savedScheme==="swipe"||savedScheme==="joystick") controlScheme=savedScheme;
+}catch(e){}
+document.body.setAttribute("data-control-scheme",controlScheme);
 var DELIVERY_LABEL={yorker:"Yorker",full:"Full ball",good:"Good length",short:"Short ball",bouncer:"Bouncer",slower:"Slower ball"};
 var LINE_LABEL={off:"outside off",stumps:"at the stumps",leg:"leg side"};
 /* Manual bowling helpers: length in metres from the stumps, speed in km/h */
@@ -3699,7 +3895,8 @@ var GFX={phase:"idle",t0:0,runupDur:520,flightDur:900,delivery:"good",lineOff:0,
   trail:[],speedKph:0,batName:"Batsman",bowlName:"Bowler",batColor:"#8b5cf6",
   bowlColor:"#ec4899",batShort:"BAT",bowlShort:"BWL",batPid:0,bowlPid:3,bowlRating:88,
   reduced:false,particles:[],flashT0:0,contact0:null,replayed:false,
-  pov:"bat",scoreBug:"",bugSub:"",bounced:false};
+  pov:"bat",scoreBug:"",bugSub:"",bounced:false,
+  aimDir:{x:0,z:-1},aimVisible:false,shotDir:null,targetFielder:2,userSwingAt:0};
 try{ GFX.reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
 var GFX_W=960,GFX_H=540;
 var CONTACT_X=686, STUMPS_X=782, KEEPER_X=842, GROUND_Y=428;
@@ -3734,7 +3931,7 @@ function gfxSync(keepNames){
   }
 }
 function gfxIdle(){ gfxSync(); GFX.phase="idle"; GFX.kind=null; GFX.trail=[]; GFX.contact=null;
-  GFX.replayed=false; GFX.bounced=false; }
+  GFX.replayed=false; GFX.bounced=false; GFX.userSwingAt=0; }
 function gfxDust(x,y,n,spread){
   if(GFX.reduced) return;
   for(var i=0;i<(n||10);i++)
@@ -3747,6 +3944,7 @@ function gfxRunup(delivery,lineOff,opts){
   gfxSync();
   GFX.phase="runup"; GFX.t0=performance.now(); GFX.delivery=delivery||"good";
   GFX.lineOff=lineOff||0; GFX.kind=null; GFX.trail=[]; GFX.contact=null; GFX.leave=false;
+  GFX.userSwingAt=0; GFX.shotDir=null;
   GFX.miss=false; GFX.replayed=false; GFX.bounced=false; GFX.speedKph=0;
   GFX.lengthM=opts.lengthM!=null?opts.lengthM:
     (GFX.delivery==="yorker"?0.7:GFX.delivery==="bouncer"?9.4:GFX.delivery==="slower"?3.4:4.2);
@@ -3796,7 +3994,14 @@ function gfxResult(kind,shot,opts){
   if(kind==="wicket"&&opts.leave) contact={x:STUMPS_X-4,y:400};
   if(kind==="wide") contact={x:CONTACT_X+30,y:392+GFX.lineOff*2.2};
   GFX.phase="result"; GFX.t0=now; GFX.kind=kind; GFX.shot=shot||"drive";
-  GFX.contact0=contact;
+  GFX.contact0=contact; GFX.userSwingAt=0;
+  /* the ball travels in the direction the player aimed / swiped;
+     without an aim (AI batter) it follows the shot type */
+  GFX.shotDir=opts.dir||(GFX.shot==="defend"?{x:0.7,z:0.7}
+    :GFX.shot==="loft"?{x:0.35,z:-0.94}:{x:-0.7,z:-0.7});
+  var dl=Math.hypot(GFX.shotDir.x,GFX.shotDir.z)||1;
+  GFX.shotDir={x:GFX.shotDir.x/dl,z:GFX.shotDir.z/dl};
+  GFX.targetFielder=nearestFielderInfo(GFX.shotDir).idx;
   if(!opts.leave&&!opts.miss&&kind!=="wide") GFX.flashT0=now;
   GFX.leave=!!opts.leave; GFX.miss=!!opts.miss; GFX.contact=contact; GFX.trail=[];
   GFX.excite=(kind==="six")?1:(kind==="four"||kind==="wicket")?0.85:0.25;
@@ -3812,29 +4017,32 @@ function gfxResult(kind,shot,opts){
 function gfxBallResultPos(q){
   var c=GFX.contact||{x:CONTACT_X,y:386}, k=GFX.kind;
   function ease(u){ return 1-Math.pow(1-u,2); }
+  var sd=GFX.shotDir||{x:-0.7,z:-0.7};
+  var tx2=clamp(c.x+sd.x*600,36,924), ty2=clamp(400+sd.z*130,80,500);
   if(k==="six"){
     var u=ease(q);
-    return {x:c.x+(150-c.x)*u, y:c.y+(96-c.y)*u-Math.sin(u*Math.PI)*190};
+    return {x:c.x+(tx2-c.x)*u, y:c.y+(Math.min(ty2,150)-c.y)*u-Math.sin(u*Math.PI)*190};
   }
   if(k==="four"){
     var u2=ease(Math.min(q*1.3,1));
-    var bx=c.x+(40-c.x)*u2, by=c.y+(470-c.y)*u2-Math.abs(Math.sin(u2*Math.PI*3))*(1-u2)*26;
-    if(q>0.82){ var rb=(q-0.82)/0.18; bx+=rb*30; by-=Math.sin(rb*Math.PI)*13; }
+    var bx=c.x+(tx2-c.x)*u2, by=c.y+(ty2-c.y)*u2-Math.abs(Math.sin(u2*Math.PI*3))*(1-u2)*26;
+    if(q>0.82){ var rb=(q-0.82)/0.18; bx+=rb*30*(sd.x>=0?1:-1); by-=Math.sin(rb*Math.PI)*13; }
     return {x:bx,y:by};
   }
   if(k==="wicket"&&GFX.shot==="loft"&&!GFX.leave){
     var u3=ease(Math.min(q*1.5,1));
-    return {x:c.x+(330-c.x)*u3, y:c.y+(366-c.y)*u3-Math.sin(u3*Math.PI)*210};
+    return {x:c.x+(c.x+sd.x*330-c.x)*u3, y:c.y+(366-c.y)*u3-Math.sin(u3*Math.PI)*210};
   }
   if(k==="wicket"){
     var u4=Math.min(q*2.2,1);
     return {x:c.x+(STUMPS_X+34-c.x)*u4, y:c.y+(GROUND_Y-6-c.y)*u4};
   }
   if(k==="one"||k==="two"||k==="three"){
+    var fx2=c.x+sd.x*300, fy2=clamp(420+sd.z*60,300,486);
     if(q<0.62){ var u5=ease(q/0.62);
-      return {x:c.x+(372-c.x)*u5, y:c.y+(452-c.y)*u5-Math.abs(Math.sin(u5*Math.PI*2))*(1-u5)*18}; }
+      return {x:c.x+(fx2-c.x)*u5, y:c.y+(fy2-c.y)*u5-Math.abs(Math.sin(u5*Math.PI*2))*(1-u5)*18}; }
     var u6=(q-0.62)/0.38;
-    return {x:372+(KEEPER_X-30-372)*u6, y:452+(392-452)*u6-Math.sin(u6*Math.PI)*70};
+    return {x:fx2+(KEEPER_X-30-fx2)*u6, y:fy2+(392-fy2)*u6-Math.sin(u6*Math.PI)*70};
   }
   if(k==="wide"||k==="noball"){
     var u7=ease(Math.min(q*1.8,1));
@@ -3846,7 +4054,7 @@ function gfxBallResultPos(q){
     return {x:c.x+(KEEPER_X-16-c.x)*u8, y:c.y+(388-c.y)*u8-Math.sin(u8*Math.PI)*10};
   }
   var u9=ease(Math.min(q*1.6,1));
-  return {x:c.x+(c.x-46-c.x)*u9, y:c.y+(GROUND_Y-4-c.y)*u9};
+  return {x:c.x+sd.x*64*u9, y:c.y+(GROUND_Y-4-c.y)*u9};
 }
 function gfxBallPos(now){
   if(GFX.phase==="flight"){
@@ -3866,7 +4074,10 @@ function gfxBallPos(now){
   return null; /* in the bowler's hand */
 }
 function gfxSwingS(now){
-  /* 0..1 swing progress, or -1 when not swinging (slow in replay) */
+  /* 0..1 swing progress, or -1 when not swinging (slow in replay).
+     A swipe/tap starts the swing immediately, before the result. */
+  if(GFX.userSwingAt&&(GFX.phase==="flight"||GFX.phase==="runup"))
+    return Math.min((now-GFX.userSwingAt)/380,1);
   if(GFX.phase==="result"&&!GFX.leave) return Math.min((now-GFX.t0)/380,1);
   if(GFX.phase==="replay"&&!GFX.leave){
     var t=(now-GFX.t0)/1750;
@@ -4196,7 +4407,7 @@ function t3Init(canvas){
   [bowler,batsman,keeper,nonStriker,umpire].forEach(function(p){ scene.add(p.g); });
   var bat=t3Bat(); scene.add(bat);
   var nsBat=t3Bat(); nsBat.position.set(1.7,0.95,-7.55); nsBat.rotation.x=0.35; scene.add(nsBat);
-  var fielderSpots=[[3.7,13.4],[-14,5],[-13,-3],[-7.5,-16.5],[7.5,-16.5],[15,6],[12.5,16.5],[-12.5,17]];
+  var fielderSpots=FIELDER_SPOTS;
   var fielders=fielderSpots.map(function(sp){
     var f=t3Player(GFX.bowlColor,{cap:true});
     f.g.position.set(sp[0],0,sp[1]);
@@ -4204,6 +4415,17 @@ function t3Init(canvas){
     f.home=new THREE.Vector3(sp[0],0,sp[1]);
     scene.add(f.g); return f;
   });
+  /* gold aim arrow on the outfield: where your shot will go */
+  var aimArrow=new THREE.Group();
+  var aimMat=new THREE.MeshBasicMaterial({color:0xf5c542,transparent:true,opacity:0.5,depthWrite:false});
+  var aimShaftGeo=new THREE.PlaneGeometry(0.55,12.5);
+  aimShaftGeo.rotateX(-Math.PI/2); aimShaftGeo.translate(0,0,-6.25);
+  var aimShaft=new THREE.Mesh(aimShaftGeo,aimMat);
+  var aimHead=new THREE.Mesh(new THREE.ConeGeometry(1.05,2.6,4),aimMat);
+  aimHead.rotation.x=-Math.PI/2; aimHead.scale.set(1,1,0.28); aimHead.position.set(0,0.02,-13.6);
+  aimArrow.add(aimShaft); aimArrow.add(aimHead);
+  aimArrow.position.set(0.4,0.16,8.8); aimArrow.visible=false;
+  scene.add(aimArrow);
   var stumpsNear=t3Stumps(); stumpsNear.g.position.set(0,0.07,10.1); scene.add(stumpsNear.g);
   var stumpsFar=t3Stumps(); stumpsFar.g.position.set(0,0.07,-10.1); scene.add(stumpsFar.g);
 
@@ -4243,7 +4465,7 @@ function t3Init(canvas){
 
   return {renderer:renderer,scene:scene,camera:camera,crowd:crowd,flags:flags,
     bowler:bowler,batsman:batsman,keeper:keeper,nonStriker:nonStriker,umpire:umpire,
-    fielders:fielders,bat:bat,stumpsNear:stumpsNear,stumpsFar:stumpsFar,
+    fielders:fielders,bat:bat,aimArrow:aimArrow,stumpsNear:stumpsNear,stumpsFar:stumpsFar,
     ball:ball,trail:trail,trailPos:trailPos,trailHist:[],
     dust:dust,dustPos:dustPos,dustVel:dustVel,dustLife:0,
     confetti:confetti,confPos:confPos,confCol:confCol,confLife:0,
@@ -4309,23 +4531,26 @@ function t3ResultPos(q){
     return pos;
   }
   function ease(u){ return 1-Math.pow(1-u,2); }
-  if(k==="six") return arc(new THREE.Vector3(-13,7.5,-40),11,ease(q));
+  var sd=GFX.shotDir||{x:-0.7,z:-0.7};
+  if(k==="six") return arc(new THREE.Vector3(con.x+sd.x*52,7.5,con.z+sd.z*52),11,ease(q));
   if(k==="four"){
-    var to=GFX.shot==="defend"?new THREE.Vector3(19,0.16,27)
-      :new THREE.Vector3(-31,0.16,-17);
+    var to=new THREE.Vector3(con.x+sd.x*41,0.16,con.z+sd.z*41);
     var pos=arc(to,0.7,ease(Math.min(q*1.25,1)));
     pos.y=Math.max(0.14,pos.y-Math.abs(Math.sin(q*Math.PI*3))*(1-q)*0.5);
     return pos;
   }
-  if(k==="wicket"&&GFX.shot==="loft"&&!GFX.leave)
-    return arc(new THREE.Vector3(-7.5,1.7,-16.5),8.5,ease(Math.min(q*1.35,1)));
+  if(k==="wicket"&&GFX.shot==="loft"&&!GFX.leave){
+    var spot=FIELDER_SPOTS[GFX.targetFielder]||[-7.5,-16.5];
+    return arc(new THREE.Vector3(spot[0],1.7,spot[1]),8.5,ease(Math.min(q*1.35,1)));
+  }
   if(k==="wicket"){
     var u=Math.min(q*2.4,1);
     return con.clone().lerp(new THREE.Vector3(0.15,0.3,11.4),u);
   }
   if(k==="one"||k==="two"||k==="three"){
-    if(q<0.6) return arc(new THREE.Vector3(-12.5,0.16,-3.5),0.8,ease(q/0.6));
-    var from=new THREE.Vector3(-12.5,0.16,-3.5);
+    var stop=new THREE.Vector3(con.x+sd.x*17,0.16,con.z+sd.z*17);
+    if(q<0.6) return arc(stop,0.8,ease(q/0.6));
+    var from=stop;
     var back=from.lerp(new THREE.Vector3(0.25,0.9,12.2),(q-0.6)/0.4);
     back.y+=Math.sin((q-0.6)/0.4*Math.PI)*2.6;
     return back;
@@ -4334,7 +4559,7 @@ function t3ResultPos(q){
     return con.clone().lerp(new THREE.Vector3(0.25+GFX.lineOff*0.16,0.8,12.4),ease(Math.min(q*1.8,1)));
   if(GFX.miss||GFX.leave)
     return con.clone().lerp(new THREE.Vector3(0.25,0.85,12.35),ease(Math.min(q*1.9,1)));
-  return arc(new THREE.Vector3(0.1,0.13,7.4),0.25,ease(Math.min(q*1.7,1)));
+  return arc(new THREE.Vector3(con.x+sd.x*3.6,0.13,con.z+sd.z*3.6),0.25,ease(Math.min(q*1.7,1)));
 }
 function t3BallPos(now){
   if(GFX.phase==="flight"){
@@ -4530,27 +4755,48 @@ function t3Animate(now){
   if(GFX.phase==="result"&&(GFX.kind==="wide"||GFX.kind==="noball")){
     um.armL.sh.rotation.set(0,0,1.5); um.armR.sh.rotation.set(0,0,-1.5);
   }
+  var ballNow=t3BallPos(now);
   T3.fielders.forEach(function(f,idx){
     t3PoseReset(f);
     f.g.position.copy(f.home);
     f.g.rotation.y=Math.atan2(-f.home.x,9-f.home.z);
     var catcher=(GFX.phase==="result"||GFX.phase==="replay")&&GFX.kind==="wicket"
-      &&GFX.shot==="loft"&&!GFX.leave&&idx===3;
+      &&GFX.shot==="loft"&&!GFX.leave&&idx===GFX.targetFielder;
+    var chaser=GFX.phase==="result"&&idx===GFX.targetFielder
+      &&(GFX.kind==="four"||GFX.kind==="one"||GFX.kind==="two"||GFX.kind==="three");
     if(catcher){
       f.armL.sh.rotation.set(-2.9,0,0.35); f.armR.sh.rotation.set(-2.9,0,-0.35);
       f.headG.rotation.x=-0.5;
-    }else if(GFX.phase==="result"&&GFX.kind==="four"&&idx===2){
+    }else if(chaser&&ballNow){
+      /* the fielder nearest your shot direction chases the ball */
       var cq=Math.min((now-GFX.t0)/980,1);
-      f.g.position.x-=cq*9; f.g.position.z-=cq*5;
-      f.g.rotation.y=-2.2;
+      var chaseQ=GFX.kind==="four"?cq*0.55:cq*0.9;
+      f.g.position.x=f.home.x+(ballNow.x-f.home.x)*chaseQ;
+      f.g.position.z=f.home.z+(ballNow.z-f.home.z)*chaseQ;
+      f.g.rotation.y=Math.atan2(ballNow.x-f.home.x,ballNow.z-f.home.z);
       var runSw=Math.sin(now/95)*0.9;
       f.legL.hip.rotation.x=runSw; f.legR.hip.rotation.x=-runSw;
       f.armL.sh.rotation.x=-runSw; f.armR.sh.rotation.x=runSw;
-      if(cq>0.72){ f.g.rotation.x=-1.15; f.g.position.y=0.35; } /* full-length dive */
+      if(GFX.kind==="four"&&cq>0.72){ f.g.rotation.x=-1.15; f.g.position.y=0.35; } /* full-length dive */
+      if(GFX.kind!=="four"&&cq>0.55){ /* bends to pick it up */
+        f.torsoG.rotation.x=0.7; f.armR.sh.rotation.x=-1.1;
+      }
     }else{
       t3Crouch(f,0.5,celebrate,now,idx*1.7);
     }
   });
+  /* aim arrow: visible while you set / face the ball in joystick mode */
+  if(T3.aimArrow){
+    var showAim=GFX.aimVisible&&pov==="bat"
+      &&(GFX.phase==="idle"||GFX.phase==="runup"||GFX.phase==="flight");
+    T3.aimArrow.visible=!!showAim;
+    if(showAim){
+      T3.aimArrow.rotation.y=Math.atan2(-GFX.aimDir.x,-GFX.aimDir.z);
+      T3.aimArrow.children.forEach(function(ch){
+        ch.material.opacity=GFX.reduced?0.5:0.38+Math.abs(Math.sin(now/260))*0.25;
+      });
+    }
+  }
 
   /* ---------- stumps fly + LED flash on a bowled wicket ---------- */
   var flyQ=0;
@@ -4754,6 +5000,108 @@ function setDeliveryLive(on){
     if(sc){ sc.textContent="Scorecard"; sc.setAttribute("aria-expanded","false"); }
   }
 }
+/* ---- v19.6 batting controls HUD ----
+   Joystick mode: stick (bottom-left) while setting/facing the ball
+   + big HIT button (bottom-right) through run-up and flight — it is
+   NOT inside the setup panel, so hiding the panel can never hide
+   the swing button again. Swipe mode: both hide, a SWIPE TO HIT
+   chip shows instead. Tap anywhere / Space swing in both modes. */
+function updateBatSummary(){
+  var bs=$("bat-summary"); if(!bs) return;
+  var m=S&&S.match;
+  if(controlScheme==="swipe"){ bs.textContent="Swipe to hit"; return; }
+  var aim=m?ensureAim(m):{label:"Straight"};
+  bs.textContent=(SHOT_LABEL[m?m.shot:"drive"]||"Drive")+" · "+aim.label;
+}
+function setAim(x,y,mag,power){
+  var m=S&&S.match; if(!m) return null;
+  var aim=ensureAim(m);
+  if(mag<0.18){ aim.x=0; aim.y=-1; aim.mag=0; aim.label="Straight"; }
+  else{
+    var len=Math.hypot(x,y)||1;
+    aim.x=x/len; aim.y=y/len; aim.mag=clamp(mag,0,1);
+    aim.label=aimLabelFor(aim.x,aim.y);
+  }
+  aim.power=power!=null?clamp(power,0.1,1)
+    :(aim.mag===0?0.55:0.4+0.55*aim.mag);
+  var knob=$("joy-knob");
+  if(knob) knob.style.transform="translate(calc(-50% + "+(aim.x*aim.mag*38)+"px),"
+    +"calc(-50% + "+(aim.y*aim.mag*38)+"px))";
+  var label=$("joy-label"); if(label) label.textContent=aim.label;
+  var joy=$("bat-joystick");
+  if(joy) joy.setAttribute("aria-valuetext",aim.label);
+  GFX.aimDir=aimWorldDir(aim);
+  updateBatSummary();
+  return aim;
+}
+function syncBatControls(){
+  var live=$("match-live"); if(!live) return;
+  var m=S&&S.match;
+  var batting=!!(m&&m.cur&&m.mode==="play"&&!m.done&&!m.awaitingContinue
+    &&userBatting(m.cur));
+  var phase=m?m.phase:"ready";
+  var inPlay=phase==="ready"||phase==="runup"||phase==="flight";
+  var delivery=phase==="runup"||phase==="flight";
+  var showJoy=batting&&inPlay&&controlScheme==="joystick";
+  var showHit=batting&&delivery&&controlScheme==="joystick";
+  var showSwipe=batting&&delivery&&controlScheme==="swipe";
+  live.classList.toggle("aim-on",showJoy);
+  live.classList.toggle("hit-on",showHit);
+  live.classList.toggle("swipe-hint-on",showSwipe);
+  GFX.aimVisible=showJoy;
+  if(m&&m.cur) GFX.aimDir=aimWorldDir(ensureAim(m));
+  var hit=$("hit-btn");
+  if(hit){
+    hit.classList.toggle("waiting",phase==="runup");
+    hit.classList.toggle("armed",phase==="flight");
+    var sub=$("hit-btn-sub");
+    if(sub) sub.textContent=phase==="runup"?"get ready…":"tap to swing";
+  }
+  var hint=$("swipe-hint");
+  if(hint){
+    hint.classList.toggle("armed",phase==="flight");
+    hint.textContent=phase==="runup"?"👆 GET READY…":"👆 SWIPE TO HIT";
+  }
+  var label=$("joy-label");
+  if(label&&m) label.textContent=ensureAim(m).label;
+  updateBatSummary();
+}
+function flashWait(){
+  var hit=$("hit-btn"), sub=$("hit-btn-sub"), hint=$("swipe-hint");
+  if(hit&&hit.offsetParent!==null){
+    hit.classList.remove("shake"); void hit.offsetWidth; hit.classList.add("shake");
+    if(sub) sub.textContent="wait for it…";
+  }
+  if(hint&&hint.offsetParent!==null) hint.textContent="👆 WAIT FOR IT…";
+  beep(300,0.07);
+  setTimeout(syncBatControls,650);
+}
+var SCHEME_DESC={
+  joystick:"Joystick: drag the stick to aim (cover, point, square leg…), then tap the big HIT button as the ball arrives.",
+  swipe:"Swipe: swipe in the direction you want the ball to go — swipe speed and length set the power, timing is when your swipe starts. Tap anywhere for a straight shot."
+};
+function syncSchemeButtons(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-scheme]"),function(b){
+    var on=b.getAttribute("data-scheme")===controlScheme;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".scheme-desc"),function(el){
+    el.textContent=SCHEME_DESC[controlScheme];
+  });
+  var note=$("bat-note");
+  if(note) note.innerHTML=controlScheme==="swipe"
+    ? "Face the ball, then <b>swipe</b> where you want it to go — faster swipe, bigger hit. Tap anywhere for a straight shot."
+    : "Drag the joystick to aim, face the ball, then tap <b>HIT</b> — or tap anywhere / swipe / press <b>Space</b> to swing.";
+}
+function setControlScheme(scheme,save){
+  if(scheme!=="swipe"&&scheme!=="joystick") return;
+  controlScheme=scheme;
+  document.body.setAttribute("data-control-scheme",scheme);
+  if(save!==false){ try{ localStorage.setItem(SCHEME_KEY,scheme); }catch(e){} }
+  syncSchemeButtons();
+  syncBatControls();
+}
 /* The ⋮ menu is the ONLY match HUD besides the scorebug: re-assert
    it whenever match UI refreshes, so the old top button row can
    never reappear in batting, bowling or auto states. */
@@ -4778,9 +5126,11 @@ function cancelPlay(){
   m.playToken=(m.playToken||0)+1;
   (m.timers||[]).forEach(clearTimeout); m.timers=[];
   if(m.raf) cancelAnimationFrame(m.raf); m.raf=null;
-  m.phase="ready";
+  m.phase="ready"; m.pendingSwing=null;
   setDeliveryLive(false);
   gfxIdle();
+  hideSwipeTrail();
+  syncBatControls();
 }
 function updateModeUI(){
   ensureMatchHUD();
@@ -4803,6 +5153,7 @@ function updateModeUI(){
   $("play-pause-btn").classList.toggle("hidden",mode!=="auto");
   $("speed-seg").classList.toggle("hidden",mode!=="auto");
   $("next-ball-btn").classList.toggle("hidden",mode!=="auto");
+  syncBatControls();
 }
 function setMatchMode(mode){
   var m=S&&S.match; if(!m||m.done) return;
@@ -4826,8 +5177,7 @@ function syncChoiceUI(){
   Array.prototype.forEach.call(document.querySelectorAll("#shot-grid .choice-btn"),function(b){
     b.classList.toggle("on",b.getAttribute("data-shot")===m.shot);
   });
-  var bs=$("bat-summary");
-  if(bs) bs.textContent=SHOT_LABEL[m.shot]||m.shot;
+  updateBatSummary();
   Array.prototype.forEach.call(document.querySelectorAll("#line-seg button"),function(b){
     b.classList.toggle("on",b.getAttribute("data-line")===m.line);
   });
@@ -4925,7 +5275,9 @@ function updatePlayPanel(){
     $("play-continue-btn").classList.add("hidden");
     $("play-title").textContent=batting?"You're batting":"You're bowling";
     $("play-sub").textContent=batting
-      ? striker.player.name+" on strike vs "+bowler.player.name+" — batter POV, behind your stumps. Choose a shot, face the ball, tap to swing."
+      ? striker.player.name+" on strike vs "+bowler.player.name+" — batter POV, behind your stumps. "
+        +(controlScheme==="swipe"?"Face the ball, then swipe where you want it to go."
+          :"Aim with the joystick, face the ball, then tap HIT to swing.")
       : bowler.player.name+" to bowl at "+striker.player.name+" — bowler POV, over his shoulder. Set the length and speed yourself.";
     $("bat-controls").classList.toggle("hidden",!batting);
     $("bowl-controls").classList.toggle("hidden",batting);
@@ -4948,10 +5300,11 @@ function updatePlayPanel(){
   }
   /* m.feedback is kept for state only — never shown as text;
      the result is called by the audio commentary. */
+  syncBatControls();
 }
-function showSceneResult(kind){
+function showSceneResult(kind,aimLabel){
   var el=$("scene-result");
-  el.textContent=RESULT_TEXT[kind]||kind;
+  el.textContent=(RESULT_TEXT[kind]||kind)+(aimLabel?" · "+aimLabel:"");
   el.className="show "+(kind==="four"||kind==="six"?"good":kind==="wicket"?"bad":"mid");
 }
 function applyInteractive(kind,text,feedback){
@@ -4974,7 +5327,7 @@ function applyInteractive(kind,text,feedback){
 }
 
 /* ---- Batting: timing game ---- */
-function battingOutcome(shot,errorMs,bat,bowl,leave){
+function battingOutcome(shot,errorMs,bat,bowl,leave,aim){
   var diff=bat.bat-bowl.bowl;
   var perfectWin=clamp(78+diff*2.6,46,118);
   if(leave) return {kind:pickWeighted({dot:.78,wicket:.14,one:.08}),tier:"leave",perfectWin:perfectWin};
@@ -4993,9 +5346,43 @@ function battingOutcome(shot,errorMs,bat,bowl,leave){
   if(p.wicket!==undefined) p.wicket=clamp(p.wicket-diff*0.004,0.01,0.65);
   if(p.four!==undefined) p.four=clamp(p.four+diff*0.003,0.01,0.9);
   if(p.six!==undefined) p.six=clamp(p.six+diff*0.0025,0.005,0.9);
-  return {kind:pickWeighted(p),tier:tier,perfectWin:perfectWin};
+  /* Direction matters: find the gap and boundaries flow; hit it
+     straight at a fielder and you are stopped — or caught, if you
+     lofted it. Swipe/joystick power trades placement for risk.
+     Poor timing sprays the ball, so direction counts for less. */
+  var info=null;
+  if(aim){
+    info=nearestFielderInfo(aimWorldDir(aim));
+    var quality=tier==="perfect"?1:tier==="good"?0.85:tier==="ok"?0.55:0.25;
+    var gap=info.gap, atFielder=1-gap;
+    var power=aim.power!=null?aim.power:0.55;
+    var attack=clamp((power-0.55)/0.45,0,1);
+    var placement=clamp((0.45-power)/0.45,0,1);
+    function adj(key,mult){
+      if(p[key]!==undefined) p[key]*=1+(mult-1)*quality;
+    }
+    adj("four",(0.55+0.8*gap)*(1+0.4*attack-0.3*placement));
+    adj("six",(0.68+0.55*gap)*(1+0.65*attack-0.5*placement));
+    adj("wicket",(1+1.0*atFielder*(shot==="loft"?1:0.5))*(1+0.5*attack-0.35*placement));
+    adj("dot",1+0.6*atFielder+0.25*placement);
+    adj("one",1+0.3*atFielder+0.25*placement);
+    adj("two",0.55+0.8*gap);
+    adj("three",0.45+0.9*gap);
+    /* a fielder in the way actually stops the boundary: drive/defend
+       becomes a dot or single, a loft straight at him is a catch */
+    var boundaryMass=(p.four||0)+(p.six||0);
+    var stopped=boundaryMass*atFielder*quality*(shot==="loft"?0.6:0.72);
+    if(stopped>0&&boundaryMass>0){
+      if(p.four!==undefined) p.four-=stopped*(p.four/boundaryMass);
+      if(p.six!==undefined) p.six-=stopped*(p.six/boundaryMass);
+      if(shot==="loft"){ p.wicket=(p.wicket||0)+stopped*0.78; p.dot=(p.dot||0)+stopped*0.22; }
+      else{ p.dot=(p.dot||0)+stopped*0.55; p.one=(p.one||0)+stopped*0.45; }
+    }
+    for(k in p) p[k]=Math.max(0.001,p[k]);
+  }
+  return {kind:pickWeighted(p),tier:tier,perfectWin:perfectWin,fielder:info};
 }
-function battingCommentary(shot,tier,kind,batName,bowlName){
+function battingCommentary(shot,tier,kind,batName,bowlName,aimLabel){
   var bat="<b>"+esc(batName)+"</b>", bats=esc(commShort(batName)), bowl=esc(commShort(bowlName));
   if(tier==="leave"){
     if(kind==="wicket") return commLine([
@@ -5007,8 +5394,12 @@ function battingCommentary(shot,tier,kind,batName,bowlName){
       "Left alone by "+bats+". Good leave, that was never hitting the stumps."]);
   }
   var sweet=tier==="perfect", good=tier==="good";
+  var where={"Straight":"straight down the ground","Cover":"through the covers",
+    "Point":"past point","Third man":"fine, past third man","Fine leg":"down to fine leg",
+    "Square leg":"out to square leg","Midwicket":"through midwicket",
+    "Behind keeper":"past the keeper"}[aimLabel]||"away";
   if(kind==="six") return commLine(sweet?[
-      "Oh, that's timed to perfection! "+bats+" launches "+bowl+" high over long-on, six runs!",
+      "Oh, that's timed to perfection! "+bats+" launches "+bowl+" high "+where+", six runs!",
       "Clean as a whistle! "+bats+" sends that sailing into the stands!",
       "What a strike! Right off the middle, and it's gone all the way!"]
     :["He's got hold of that one! "+bats+" clears the rope, six!",
@@ -5017,9 +5408,9 @@ function battingCommentary(shot,tier,kind,batName,bowlName){
     ? commLine(["Opened the face, guided it fine, and that's four. Clever batting from "+bats+".",
                 "Soft hands from "+bats+", and it races away to the fence."])
     : commLine(sweet?[
-        "Oh, that's a cracking shot! "+bats+" creams "+bowl+" through the covers, four!",
+        "Oh, that's a cracking shot! "+bats+" creams "+bowl+" "+where+", four!",
         "Pure timing! That has raced away off "+bats+"'s bat."]
-      :["Punched through the gap, and that's four for "+bats+".",
+      :["Punched "+where+", into the gap, and that's four for "+bats+".",
         "Short of a length, and "+bats+" puts it away. Four runs."]);
   if(kind==="wicket") return shot==="loft"
     ? commLine(["He's skied it! "+bats+" goes big, the fielder settles under it, and he's gone!",
@@ -5033,12 +5424,20 @@ function battingCommentary(shot,tier,kind,batName,bowlName){
   var runs={one:"a single",two:"two runs",three:"three runs"}[kind];
   return commLine([
     bats+" works "+bowl+" away for "+runs+".",
-    "Into the gap, and they'll take "+runs+"."]);
+    "Worked "+where+", and they'll take "+runs+"."]);
 }
 function startBattingDelivery(){
   setDeliveryLive(true); /* first: panel gone before anything else */
   var m=S.match, inn=m.cur;
-  m.phase="runup"; m.justWicket=false;
+  m.phase="runup"; m.justWicket=false; m.pendingSwing=null;
+  hideSwipeTrail();
+  /* planned flight time is known now, so a swipe that starts during
+     the run-up still gets an honest (very early) timing reading */
+  var bat0=inn.batting[inn.striker].player, bowl0=inn.bowler.player;
+  m.plannedFlight=clamp(1180-(bowl0.bowl-78)*14
+    -(Math.floor(inn.balls/6)>=15?40:0),760,1240);
+  m.deliveryStart=performance.now();
+  syncBatControls(); /* joystick + HIT stay up through the delivery */
   /* Ball is set: shot panel and everything else leave the screen
      until the next ball — only timing meter + scorebug stay */
   $("match-live").classList.add("batting");
@@ -5054,8 +5453,7 @@ function startBattingDelivery(){
   gfxRunup(visDelivery,visLine);
   playTimeout(function(){
     var bat=inn.batting[inn.striker].player, bowl=inn.bowler.player;
-    var over=Math.floor(inn.balls/6);
-    var duration=clamp(1180-(bowl.bowl-78)*14-(over>=15?40:0),760,1240);
+    var duration=m.plannedFlight;
     var total=duration+320;
     var perfectWin=clamp(78+(bat.bat-bowl.bowl)*2.6,46,118);
     m.flight={start:performance.now(),duration:duration,total:total,
@@ -5068,6 +5466,15 @@ function startBattingDelivery(){
     $("timing-good").style.left=center+"%"; $("timing-good").style.width=gw+"%";
     ba.disabled=false; ba.textContent="SWING!"; ba.classList.add("swing-now");
     $("scene-hint").textContent="Tap / SPACE to swing!";
+    syncBatControls(); /* HIT is armed now */
+    if(m.pendingSwing){
+      /* he swung during the run-up: the ball arrives to a completed
+         swing and beats him — resolve at the perfect-timing moment */
+      var pend=m.pendingSwing;
+      playTimeout(function(){
+        if(m.phase==="flight") resolveBatting(pend.errorMs,false,pend.aim,pend.shot);
+      },duration);
+    }
     beep(520,0.07);
     function frame(now){
       if(m.phase!=="flight") return;
@@ -5079,22 +5486,36 @@ function startBattingDelivery(){
     m.raf=requestAnimationFrame(frame);
   },520);
 }
-function swingBat(){
+function swingBat(errorOverride,aimSnap,effShot){
   var m=S.match;
-  if(!m||m.phase!=="flight") return;
-  var error=performance.now()-(m.flight.start+m.flight.duration);
-  resolveBatting(error,false);
+  if(!m||!m.cur||!userBatting(m.cur)) return;
+  if(m.phase==="runup"){
+    /* a real swipe during the run-up is an early swing, not a no-op */
+    if(errorOverride==null){ flashWait(); return; }
+    if(m.pendingSwing) return;
+    m.pendingSwing={errorMs:errorOverride,
+      aim:aimSnap||Object.assign({},ensureAim(m)),
+      shot:effShot||m.lockedShot||m.shot};
+    var sub=$("hit-btn-sub"); if(sub) sub.textContent="too early!";
+    return;
+  }
+  if(m.phase!=="flight") return;
+  var error=errorOverride!=null?errorOverride
+    :performance.now()-(m.flight.start+m.flight.duration);
+  resolveBatting(error,false,aimSnap,effShot);
 }
-function resolveBatting(errorMs,leave){
+function resolveBatting(errorMs,leave,aimSnap,effShot){
   var m=S.match, inn=m.cur;
   if(m.phase!=="flight") return;
-  m.phase="result";
+  m.phase="result"; m.pendingSwing=null;
   if(m.raf) cancelAnimationFrame(m.raf); m.raf=null;
+  syncBatControls(); /* controls clear for the result / replay */
   var striker=inn.batting[inn.striker], bowler=inn.bowler;
-  var shot=m.lockedShot||m.shot;
-  var res=battingOutcome(shot,errorMs,striker.player,bowler.player,leave);
+  var shot=effShot||m.lockedShot||m.shot;
+  var aim=leave?null:(aimSnap||Object.assign({},ensureAim(m)));
+  var res=battingOutcome(shot,errorMs,striker.player,bowler.player,leave,aim);
   if(!leave) beep(res.tier==="perfect"?1180:res.tier==="poor"?300:760,0.09);
-  gfxResult(res.kind,shot,{leave:leave,
+  gfxResult(res.kind,shot,{leave:leave,dir:aim?aimWorldDir(aim):null,
     miss:res.kind==="dot"&&res.tier==="poor"});
   var verdict;
   if(leave) verdict="No shot offered";
@@ -5105,11 +5526,13 @@ function resolveBatting(errorMs,leave){
   $("scene-hint").textContent=verdict;
   var ba=$("bat-action-btn");
   ba.disabled=true; ba.classList.remove("swing-now"); ba.textContent=RESULT_TEXT[res.kind];
-  showSceneResult(res.kind);
-  var feedback="<b>"+esc(verdict)+"</b> · "+SHOT_LABEL[shot]+" · <b>"+RESULT_TEXT[res.kind]+"</b>"
+  showSceneResult(res.kind,aim&&!leave?aim.label:null);
+  var feedback="<b>"+esc(verdict)+"</b> · "+SHOT_LABEL[shot]
+    +(aim?" · "+aim.label:"")+" · <b>"+RESULT_TEXT[res.kind]+"</b>"
     +(res.kind==="wicket"?" — choose who walks in next below.":"");
   applyInteractive(res.kind,
-    battingCommentary(shot,res.tier,res.kind,striker.player.name,bowler.player.name),feedback);
+    battingCommentary(shot,res.tier,res.kind,striker.player.name,bowler.player.name,
+      aim?aim.label:null),feedback);
 }
 
 /* ---- Bowling: YOU set the length, the speed and the line ---- */
@@ -5203,6 +5626,7 @@ function startBowlingDelivery(){
      picker and menu leave the screen until the next ball */
   $("match-live").classList.add("bowling");
   $("match-live").classList.remove("batting");
+  syncBatControls();
   var lengthM=m.lengthM, speedKph=m.speedKph, line=m.line;
   var zone=lengthZone(lengthM);
   var repeatKey=zone+"|"+Math.round(speedKph/10)+"|"+line;
@@ -5253,6 +5677,7 @@ function pitchAction(){
   if(!m||m.mode!=="play"||m.done||!m.cur) return;
   if(m.awaitingContinue){ m.awaitingContinue=false; updatePlayPanel(); return; }
   if(m.phase==="flight"&&userBatting(m.cur)){ swingBat(); return; }
+  if(m.phase==="runup"&&userBatting(m.cur)){ flashWait(); return; }
   if(m.phase!=="ready") return;
   /* The ball is set NOW: hide the setup panel (length, speed, line,
      shot buttons, menus) in this same tap, before the run-up even
@@ -5366,6 +5791,15 @@ function closeMatchMenu(){
 function assembleMatchMenu(){
   if(matchMenuAssembled) return;
   var body=$("match-menu-body"); if(!body) return;
+  var ctrlSec=document.createElement("div");
+  ctrlSec.className="menu-sec"; ctrlSec.textContent="Batting controls";
+  body.appendChild(ctrlSec);
+  var ctrlSeg=document.createElement("div");
+  ctrlSeg.className="seg"; ctrlSeg.setAttribute("role","group");
+  ctrlSeg.setAttribute("aria-label","Batting control scheme");
+  ctrlSeg.innerHTML='<button type="button" data-scheme="joystick">🕹️ Joystick</button>'
+    +'<button type="button" data-scheme="swipe">👆 Swipe</button>';
+  body.appendChild(ctrlSeg);
   var groups=[
     ["Mode",["mode-seg","play-pause-btn","speed-seg","next-ball-btn"]],
     ["Match",["scorecard-btn","skip-innings-btn","skip-match-btn"]],
@@ -5378,6 +5812,7 @@ function assembleMatchMenu(){
     g[1].forEach(function(id){ var el=$(id); if(el) body.appendChild(el); });
   });
   matchMenuAssembled=true;
+  syncSchemeButtons();
   closeMatchMenu();
 }
 function restoreMatchMenu(){
@@ -5393,6 +5828,12 @@ function restoreMatchMenu(){
   matchMenuAssembled=false;
   closeMatchMenu();
 }
+document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest("[data-scheme]"):null;
+  if(!b) return;
+  setControlScheme(b.getAttribute("data-scheme"));
+  beep(660,0.06); b.blur();
+});
 $("match-menu-btn").addEventListener("click",function(){
   var menu=$("match-menu"), open=menu.classList.toggle("hidden")===false;
   this.setAttribute("aria-expanded",open?"true":"false");
@@ -5602,7 +6043,10 @@ $("bowl-collapse-btn").addEventListener("click",function(e){
     !$("bowl-controls").classList.contains("collapsed"));
   beep(660,0.05); e.currentTarget.blur();
 });
-$("pitch").addEventListener("click",function(){ pitchAction(); });
+$("pitch").addEventListener("click",function(){
+  if(performance.now()-lastDragEndAt<350) return; /* that was a swipe, not a tap */
+  pitchAction();
+});
 $("play-continue-btn").addEventListener("click",function(e){
   if(S&&S.match){ S.match.awaitingContinue=false; updatePlayPanel(); }
   e.currentTarget.blur();
@@ -5647,9 +6091,13 @@ document.addEventListener("keydown",function(e){
     if(tag==="BUTTON"&&e.target.id!=="bat-action-btn"&&e.target.id!=="bowl-action-btn") return;
     e.preventDefault();
     if(!e.repeat) pitchAction();
-  }else if(m.phase==="ready"&&userBatting(m.cur)){
+  }else if(userBatting(m.cur)&&(m.phase==="ready"||m.phase==="runup"||m.phase==="flight")){
     var shots={"1":"defend","2":"drive","3":"loft"};
-    if(shots[e.key]){ m.shot=shots[e.key]; syncChoiceUI(); }
+    if(m.phase==="ready"&&shots[e.key]){ m.shot=shots[e.key]; syncChoiceUI(); }
+    var dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],
+              w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+    var d=dirs[e.key];
+    if(d){ e.preventDefault(); setAim(d[0],d[1],0.85,0.65); }
   }
 });
 $("play-pause-btn").addEventListener("click",function(){
@@ -5700,6 +6148,181 @@ $("skip-match-btn").addEventListener("click",function(){
   while(!m.done && guard++<600) stepBall(true);
   showResult();
 });
+/* ================= v19.6 batting input =================
+   Joystick drag aims; HIT button swings on pointerdown (no click
+   delay); tap anywhere swings; a swipe swings in the swipe
+   direction with power from swipe speed + length, timed from when
+   the swipe started. All of it registers on pointerdown/move, so
+   the batter always takes the shot. */
+var lastDragEndAt=0;
+var swipeState=null, swipeTrailTimer=null;
+function hideSwipeTrail(){
+  var t=$("swipe-trail"); if(t) t.classList.remove("show");
+  if(swipeTrailTimer){ clearTimeout(swipeTrailTimer); swipeTrailTimer=null; }
+}
+function showSwipeTrail(x0,y0,x1,y1,label){
+  var t=$("swipe-trail"); if(!t) return;
+  var dx=x1-x0, dy=y1-y0, dist=Math.hypot(dx,dy);
+  var deg=Math.atan2(dy,dx)*180/Math.PI;
+  t.style.left=x0+"px"; t.style.top=(y0-3)+"px";
+  t.style.width=Math.max(dist,0)+"px";
+  t.style.transform="rotate("+deg+"deg)";
+  t.classList.add("show");
+  var lab=$("swipe-trail-label");
+  if(lab){ lab.textContent=label; lab.style.transform="rotate("+(-deg)+"deg)"; }
+}
+function fadeSwipeTrail(){
+  if(swipeTrailTimer) clearTimeout(swipeTrailTimer);
+  swipeTrailTimer=setTimeout(hideSwipeTrail,480);
+}
+function swipePower(dist,ms){
+  var speed=dist/Math.max(ms,1); /* px per ms */
+  return clamp(0.22+dist/240+speed*0.34,0.15,1);
+}
+function battingLive(){
+  var m=S&&S.match;
+  return !!(m&&m.cur&&m.mode==="play"&&!m.done&&userBatting(m.cur)
+    &&!$("screen-match").classList.contains("hidden"));
+}
+function swingErrorNow(){
+  var m=S.match, now=performance.now();
+  if(m.phase==="flight") return now-(m.flight.start+m.flight.duration);
+  /* run-up: perfect moment is release + planned flight */
+  return now-((m.deliveryStart||now)+520+(m.plannedFlight||900));
+}
+/* --- joystick --- */
+(function(){
+  var joy=$("bat-joystick"); if(!joy) return;
+  var dragId=null;
+  function aimFromEvent(e){
+    var r=joy.getBoundingClientRect();
+    var dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+    var dist=Math.hypot(dx,dy), max=r.width/2-8;
+    var mag=clamp(dist/max,0,1);
+    if(dist<6){ setAim(0,-1,0,0.55); return; }
+    setAim(dx,dy,mag,0.4+0.55*mag);
+  }
+  joy.addEventListener("pointerdown",function(e){
+    dragId=e.pointerId;
+    try{ joy.setPointerCapture(e.pointerId); }catch(err){}
+    aimFromEvent(e); beep(600,0.04); e.preventDefault(); e.stopPropagation();
+  });
+  joy.addEventListener("pointermove",function(e){
+    if(e.pointerId===dragId) aimFromEvent(e);
+  });
+  function end(e){ if(e.pointerId===dragId) dragId=null; }
+  joy.addEventListener("pointerup",end);
+  joy.addEventListener("pointercancel",end);
+  joy.addEventListener("dblclick",function(){ setAim(0,-1,0,0.55); });
+})();
+/* --- HIT button: swings on pointerdown, always visible in delivery --- */
+(function(){
+  var hit=$("hit-btn"); if(!hit) return;
+  hit.addEventListener("pointerdown",function(e){
+    e.preventDefault(); e.stopPropagation();
+    if(!battingLive()) return;
+    var m=S.match;
+    if(m.phase==="flight"){
+      GFX.userSwingAt=performance.now();
+      swingBat();
+    }else if(m.phase==="runup") flashWait();
+  });
+  hit.addEventListener("click",function(e){
+    /* keyboard / assistive activation (pointer already swung above) */
+    if(battingLive()&&S.match.phase==="flight"){
+      GFX.userSwingAt=performance.now();
+      swingBat();
+    }
+    e.currentTarget.blur();
+  });
+})();
+/* --- tap anywhere + swipe shots --- */
+var setupDrag=null;
+document.addEventListener("pointerdown",function(e){
+  if(!battingLive()) return;
+  var m=S.match;
+  if(m.phase==="ready"){ setupDrag={id:e.pointerId,x:e.clientX,y:e.clientY}; return; }
+  if(m.phase!=="flight"&&m.phase!=="runup") return;
+  if(e.target&&e.target.closest&&e.target.closest(
+      "#bat-joystick-wrap,#hit-btn,#match-menu-wrap,button,select,input,a,.scheme-seg"))
+    return;
+  if(swipeState) return;
+  swipeState={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,
+    t0:performance.now(),errorMs:swingErrorNow(),phase:m.phase,
+    resolved:false,timer:null};
+  GFX.userSwingAt=performance.now(); /* bat starts moving now */
+  swipeState.timer=setTimeout(function(){
+    /* held still: that was a tap — swing with the current aim */
+    if(swipeState&&!swipeState.resolved) finishSwipe(false);
+  },230);
+});
+document.addEventListener("pointermove",function(e){
+  if(!swipeState||e.pointerId!==swipeState.id) return;
+  swipeState.x=e.clientX; swipeState.y=e.clientY;
+  var dx=e.clientX-swipeState.x0, dy=e.clientY-swipeState.y0;
+  var dist=Math.hypot(dx,dy);
+  if(dist>14){
+    var power=swipePower(dist,performance.now()-swipeState.t0);
+    var label=aimLabelFor(dx,dy)
+      +(power>=0.82?" · Big hit":power<=0.32?" · Placed":"");
+    showSwipeTrail(swipeState.x0,swipeState.y0,e.clientX,e.clientY,label);
+    setAim(dx,dy,clamp(dist/90,0.2,1),power);
+  }
+  if(!swipeState.resolved&&dist>=68) finishSwipe(true);
+});
+function finishSwipe(isSwipe){
+  var st=swipeState; if(!st||st.resolved) return;
+  st.resolved=true;
+  if(st.timer){ clearTimeout(st.timer); st.timer=null; }
+  var m=S&&S.match; if(!m) return;
+  var dx=st.x-st.x0, dy=st.y-st.y0, dist=Math.hypot(dx,dy);
+  if(st.phase==="runup"&&dist<24){
+    /* a tap during the run-up: explain, don't waste the ball */
+    GFX.userSwingAt=0; flashWait(); fadeSwipeTrail(); return;
+  }
+  var aim, shot;
+  if(dist>=24){
+    var power=swipePower(dist,performance.now()-st.t0);
+    aim=Object.assign({},setAim(dx,dy,clamp(dist/90,0.2,1),power));
+    /* swipe power picks the shot: flick = big hit, dab = placement */
+    shot=power>=0.82?"loft":power<=0.32?"defend":"drive";
+    showSwipeTrail(st.x0,st.y0,st.x,st.y,
+      aim.label+(shot==="loft"?" · Big hit":shot==="defend"?" · Placed":""));
+  }else{
+    /* plain tap anywhere: swing at the joystick aim (straight in
+       swipe mode, where there is no stick) */
+    if(controlScheme==="swipe") setAim(0,-1,0,0.55);
+    aim=Object.assign({},ensureAim(m));
+    shot=m.lockedShot||m.shot;
+  }
+  swingBat(st.errorMs,aim,shot);
+  fadeSwipeTrail();
+}
+function endSwipePointer(e){
+  if(!swipeState||e.pointerId!==swipeState.id) return;
+  swipeState.x=e.clientX; swipeState.y=e.clientY;
+  var dist=Math.hypot(e.clientX-swipeState.x0,e.clientY-swipeState.y0);
+  if(dist>24) lastDragEndAt=performance.now();
+  if(!swipeState.resolved) finishSwipe(dist>=24);
+  else fadeSwipeTrail();
+  swipeState=null;
+}
+document.addEventListener("pointerup",function(e){
+  if(setupDrag&&e.pointerId===setupDrag.id){
+    if(Math.hypot(e.clientX-setupDrag.x,e.clientY-setupDrag.y)>24)
+      lastDragEndAt=performance.now();
+    setupDrag=null;
+  }
+  endSwipePointer(e);
+});
+document.addEventListener("pointercancel",function(e){
+  if(swipeState&&e.pointerId===swipeState.id){
+    if(swipeState.timer) clearTimeout(swipeState.timer);
+    swipeState=null; fadeSwipeTrail();
+  }
+});
+syncSchemeButtons();
+syncBatControls();
 $("rematch-btn").addEventListener("click",startMatch);
 $("new-auction-btn").addEventListener("click",function(){ if(S) pickedTeam=S.userTeamId; openRetention(); });
 </script>
