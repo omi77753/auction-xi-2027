@@ -1016,6 +1016,143 @@
     body.match-live-on #play-feedback{bottom:calc(46dvh + 150px)}
     body.match-live-on #scene-hint{top:auto;bottom:calc(46dvh + 196px)}
   }
+
+  /* ================================================================
+     CLEAN MATCH HUD — like a TV broadcast / YouTube player.
+     Only the essentials stay on screen: small title pill top-left,
+     compact shot panel + Face/Bowl button bottom-right, slim
+     vertical timing meter on the left edge, scorebug along the
+     bottom. Everything else lives in the ⋮ menu (top-right).
+     ================================================================ */
+  body.match-live-on .audio-bar,body.match-live-on .controls{display:none}
+  #match-menu-wrap{position:absolute;top:12px;right:12px;z-index:80}
+  #match-menu-btn{width:44px;height:44px;min-height:44px;border-radius:50%;
+    display:grid;place-items:center;font-size:26px;line-height:1;font-weight:700;
+    color:#fff;background:rgba(5,13,26,.72);border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  #match-menu-btn:active{background:rgba(245,197,66,.85);color:#231a02}
+  #match-menu{position:absolute;top:52px;right:0;width:min(284px,82vw);
+    max-height:calc(100dvh - 152px);overflow-y:auto;padding:10px;border-radius:16px;
+    background:rgba(7,15,28,.96);border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 22px 50px rgba(0,0,0,.65);backdrop-filter:blur(8px);
+    scrollbar-width:thin}
+  #match-menu-body{display:grid;gap:6px}
+  #match-menu .menu-sec{font-size:.68rem;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint);margin:9px 4px 1px}
+  #match-menu .menu-sec:first-child{margin-top:2px}
+  #match-menu button,#match-menu .voice-pick{width:100%;min-height:44px;margin:0;
+    display:flex;align-items:center;justify-content:flex-start;gap:8px;
+    padding:10px 12px;border-radius:10px;text-align:left;font-size:.94rem;
+    font-weight:700;color:var(--ink);background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12)}
+  #match-menu button:active{background:rgba(245,197,66,.2)}
+  #match-menu .seg{display:flex;width:100%;padding:3px;border-radius:10px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+  #match-menu .seg button{flex:1;width:auto;min-height:38px;justify-content:center;
+    padding:8px 6px;border:0;background:transparent;font-size:.88rem}
+  #match-menu .seg button.on{background:var(--gold);color:#231a02}
+  body.match-live-on #match-menu #music-btn,body.match-live-on #match-menu #fx-btn,
+  body.match-live-on #match-menu .voice-pick{display:flex}
+  #match-menu .voice-pick{justify-content:space-between;cursor:default}
+  #match-menu .voice-pick select{max-width:158px;min-width:0;padding:6px 8px;
+    border-radius:8px;background:rgba(0,0,0,.4);color:var(--ink);
+    border:1px solid rgba(255,255,255,.2);font-family:inherit;font-weight:600}
+  #match-menu #landscape-btn{justify-content:center}
+
+  /* Small title pill, top-left — scorebug carries the detail */
+  body.match-live-on .play-head{top:12px;left:12px;display:flex;align-items:center;
+    gap:10px;max-width:min(360px,48vw);padding:7px 8px 7px 14px;border-radius:999px}
+  body.match-live-on .play-head h3{font-size:1.08rem;white-space:nowrap}
+  body.match-live-on .play-head p{display:none}
+  body.match-live-on #play-ball-label{font-size:.78rem;padding:4px 10px}
+  /* Redundant labels gone */
+  body.match-live-on #pov-label,body.match-live-on #scene-hint{display:none !important}
+  body.match-live-on .shot-label,body.match-live-on .bat-note,
+  body.match-live-on .bowl-note{display:none}
+  body.match-live-on #speed-pill{top:16px;right:66px;font-size:.95rem;padding:4px 10px}
+
+  /* Compact shot panel, bottom-right above the scorebug */
+  body.match-live-on #bat-controls{top:auto;bottom:88px;right:12px;
+    width:min(272px,33vw);padding:10px;overflow:visible}
+  body.match-live-on #bowl-controls{top:auto;bottom:88px;right:12px;
+    width:min(292px,34vw);padding:12px;max-height:calc(100dvh - 152px);
+    overflow-y:auto}
+  body.match-live-on .choice-grid{gap:6px}
+  body.match-live-on .choice-btn{min-height:46px;padding:8px 6px;text-align:center;
+    border-radius:10px}
+  body.match-live-on .choice-btn b{font-size:1.02rem}
+  body.match-live-on .choice-btn span{display:none}
+  body.match-live-on .choice-label{margin:10px 0 6px;font-size:.72rem}
+  body.match-live-on .choice-label:first-child{margin-top:0}
+  body.match-live-on .play-action{margin-top:8px;padding:14px;font-size:1.25rem}
+  body.match-live-on #play-continue-btn{right:12px;bottom:88px;width:min(272px,33vw)}
+  body.match-live-on .length-pitch{height:62px}
+
+  /* Slim vertical timing meter on the left edge:
+     marker climbs from Early (bottom) to Late (top), green = swing */
+  body.match-live-on .timing-wrap{left:12px;right:auto;bottom:auto;top:50%;
+    transform:translateY(-50%);width:46px;height:min(48dvh,320px);margin:0;
+    padding:0;border-radius:14px}
+  body.match-live-on .timing-labels{position:absolute;inset:0;margin:0;display:block}
+  body.match-live-on .timing-labels span{position:absolute;left:50%;
+    transform:translateX(-50%);font-size:.58rem;letter-spacing:.08em}
+  body.match-live-on .timing-labels span:first-child{bottom:7px}
+  body.match-live-on .timing-labels span:last-child{top:7px}
+  body.match-live-on .timing-labels #timing-verdict{display:none}
+  body.match-live-on .timing-track{position:absolute;left:50%;top:50%;
+    width:calc(min(48dvh,320px) - 54px);height:12px;
+    transform:translate(-50%,-50%) rotate(-90deg)}
+
+  /* Last-ball feedback: one small pill, clear of the meter */
+  body.match-live-on #play-feedback{left:70px;bottom:88px;
+    max-width:min(380px,42vw);padding:8px 12px;font-size:.88rem;border-radius:12px}
+  body.match-live-on #match-live.bowling #play-feedback,
+  body.match-live-on #match-live.auto #play-feedback{left:12px}
+  body.match-live-on #match-live.batting #play-feedback{bottom:88px}
+  body.match-live-on #match-live.auto #play-feedback{display:none}
+  body.match-live-on .match-grid{left:12px;top:64px;bottom:88px;
+    width:min(540px,56vw)}
+  body.match-live-on #match-live.auto .match-grid{top:auto;bottom:88px;
+    width:min(380px,42vw)}
+  body.match-live-on #match-live.auto.drawer-open .match-grid{top:64px;
+    width:min(540px,56vw)}
+
+  /* Scorebug: slimmer, same bottom edge */
+  .scoreboard{width:min(1120px,calc(100vw - 24px))}
+  .bug-main{padding:6px 14px 6px 2px}
+  .bug-main .sb-score{font-size:1.95rem}
+  .bug-crease{font-size:.9rem;padding:5px 14px}
+
+  @media (orientation:landscape) and (max-height:600px){
+    body.match-live-on .play-head h3{font-size:1rem}
+    body.match-live-on #bat-controls{bottom:80px;width:min(252px,34vw)}
+    body.match-live-on #bowl-controls{bottom:80px;width:min(272px,36vw);max-height:calc(100dvh - 144px)}
+    body.match-live-on .timing-wrap{height:min(54dvh,270px)}
+    body.match-live-on .timing-track{width:calc(min(54dvh,270px) - 54px)}
+    body.match-live-on #play-feedback{bottom:80px}
+    body.match-live-on #match-live.batting #play-feedback{bottom:80px}
+    body.match-live-on .match-grid{top:64px;bottom:80px}
+    body.match-live-on #match-live.auto .match-grid{bottom:80px}
+    body.match-live-on #match-live.auto.drawer-open .match-grid{top:64px}
+    body.match-live-on #play-continue-btn{bottom:80px}
+    #match-menu{max-height:calc(100dvh - 140px)}
+  }
+  @media (orientation:portrait) and (max-width:700px){
+    body.match-live-on .play-head{max-width:calc(100vw - 80px)}
+    body.match-live-on #bat-controls,body.match-live-on #bowl-controls{
+      left:10px;right:10px;width:auto;top:auto;bottom:82px;max-height:44dvh;
+      overflow-y:auto}
+    body.match-live-on .timing-wrap{left:10px;top:104px;transform:none;
+      height:min(32dvh,230px)}
+    body.match-live-on .timing-track{width:calc(min(32dvh,230px) - 54px)}
+    body.match-live-on #play-feedback{left:66px;bottom:calc(44dvh + 92px);
+      max-width:calc(100vw - 78px)}
+    body.match-live-on #match-live.batting #play-feedback{bottom:calc(44dvh + 92px)}
+    body.match-live-on #match-live.bowling #play-feedback{left:12px}
+    body.match-live-on .match-grid{top:104px;bottom:82px;width:calc(100vw - 20px)}
+    body.match-live-on #match-live.auto .match-grid{width:calc(100vw - 20px)}
+    #match-menu{width:min(284px,86vw)}
+  }
 </style>
 </head>
 <body>
@@ -1025,7 +1162,7 @@
     <button class="pill" id="music-btn" type="button" aria-pressed="true">♪ Music: On</button>
     <button class="pill" id="fx-btn" type="button" aria-pressed="true">Sound FX: On</button>
     <button class="pill" id="commentary-btn" type="button" aria-pressed="true">Commentary: On</button>
-    <label class="pill voice-pick">Voice
+    <label class="pill voice-pick" id="voice-pick">Voice
       <select id="voice-select" aria-label="Commentary voice"></select>
     </label>
   </div>
@@ -1329,6 +1466,14 @@
         <div class="bug-event" id="bug-event"></div>
       </div>
 
+      <div id="match-menu-wrap">
+        <button id="match-menu-btn" type="button" aria-label="Match options"
+                aria-haspopup="true" aria-expanded="false">&#8942;</button>
+        <div id="match-menu" class="hidden" role="menu" aria-label="Match options">
+          <div id="match-menu-body"></div>
+        </div>
+      </div>
+
       <div class="controls">
         <div class="seg mode-seg" id="mode-seg" role="group" aria-label="Match mode">
           <button type="button" data-mode="play" class="on">Play yourself</button>
@@ -1343,7 +1488,7 @@
         <button class="btn btn-ghost hidden" id="next-ball-btn" type="button">Next ball</button>
         <button class="btn btn-ghost" id="scorecard-btn" type="button" aria-expanded="false">Scorecard</button>
         <button class="btn btn-ghost" id="skip-innings-btn" type="button">Skip innings</button>
-        <button class="btn btn-ghost" id="skip-match-btn" type="button">Skip match</button>
+        <button class="btn btn-ghost" id="skip-match-btn" type="button">Skip to result</button>
       </div>
 
       <div class="card play-panel" id="play-panel">
@@ -1360,7 +1505,7 @@
           <div id="scene-hint">Pick your shot, then face the ball</div>
         </div>
         <div class="timing-wrap" id="timing-wrap">
-          <div class="timing-labels"><span>Early</span><span id="timing-verdict">Swing when the marker hits the green</span><span>Late</span></div>
+          <div class="timing-labels"><span>Early</span><span id="timing-verdict">Timing</span><span>Late</span></div>
           <div class="timing-track">
             <div class="timing-good" id="timing-good"></div>
             <div class="timing-perfect" id="timing-perfect"></div>
@@ -1369,22 +1514,22 @@
         </div>
 
         <div id="bat-controls">
-          <div class="choice-label">Choose your shot</div>
+          <div class="choice-label shot-label">Choose your shot</div>
           <div class="choice-grid shots" id="shot-grid">
             <button type="button" class="choice-btn" data-shot="defend"><b>Defend</b><span>Safe · dot or single, rarely out</span></button>
             <button type="button" class="choice-btn on" data-shot="drive"><b>Drive</b><span>Balanced · perfect timing = four</span></button>
-            <button type="button" class="choice-btn" data-shot="loft"><b>Loft / Big hit</b><span>Risky · perfect timing = six</span></button>
+            <button type="button" class="choice-btn" data-shot="loft"><b>Big hit</b><span>Risky · perfect timing = six</span></button>
           </div>
           <div id="next-batter-box" class="hidden">
             <div class="choice-label">Wicket down — who walks in next?</div>
             <div class="bowler-chips" id="next-batter-chips"></div>
           </div>
           <button class="btn btn-gold play-action" id="bat-action-btn" type="button">Face the ball</button>
-          <p class="small muted" style="margin:9px 0 0;text-align:center">Tap the pitch, the big button, or press <b>Space</b> to swing. Keys 1 · 2 · 3 pick the shot.</p>
+          <p class="small muted bat-note" style="margin:9px 0 0;text-align:center">Tap the pitch, the big button, or press <b>Space</b> to swing. Keys 1 · 2 · 3 pick the shot.</p>
         </div>
 
         <div id="bowl-controls" class="hidden">
-          <div class="choice-label">1 · Set the length — tap or drag on the pitch</div>
+          <div class="choice-label">Length — drag on the pitch</div>
           <div class="bowl-readout"><b id="length-name">Good length</b><span id="length-metres">4.2 m from the stumps</span></div>
           <div class="length-pitch" id="length-pitch" role="slider" tabindex="0"
                aria-label="Ball length. Drag to set where the ball pitches, from bouncer to yorker."
@@ -1401,7 +1546,7 @@
           </div>
           <div class="length-ends"><span>← Bowler</span><span>Batsman →</span></div>
 
-          <div class="choice-label">2 · Set the speed</div>
+          <div class="choice-label">Speed</div>
           <div class="speed-row">
             <input class="speed-slider" id="speed-slider" type="range" min="118" max="152" step="1" value="140"
                    aria-label="Delivery speed in kilometres per hour">
@@ -1409,14 +1554,14 @@
           </div>
           <div class="speed-ends"><span id="speed-min">Slower ball</span><span id="speed-type">Fast bowler</span><span id="speed-max">Full pace</span></div>
 
-          <div class="choice-label">3 · Line</div>
+          <div class="choice-label">Line</div>
           <div class="seg wrap-seg" id="line-seg">
             <button type="button" data-line="off" class="on">Outside off</button>
             <button type="button" data-line="stumps">At the stumps</button>
             <button type="button" data-line="leg">Leg side</button>
           </div>
 
-          <div class="choice-label">Bowler <span style="text-transform:none;letter-spacing:0">(change at the start of an over)</span></div>
+          <div class="choice-label">Bowler</div>
           <select class="bowler-select" id="bowler-select" aria-label="Choose bowler"></select>
 
           <button class="btn btn-gold play-action" id="bowl-action-btn" type="button">Bowl the ball</button>
@@ -1916,17 +2061,32 @@ function rankedVoices(){
   return voices.filter(function(v){return voiceScore(v)>-50})
     .sort(function(a,b){return voiceScore(b)-voiceScore(a)});
 }
-function pickCommVoice(){
-  if(!window.speechSynthesis) return null;
+var commVoiceB=null; /* second commentator (analyst) */
+function pickCommVoices(){
+  if(!window.speechSynthesis) return {a:commVoice,b:commVoiceB};
   var ranked=rankedVoices();
-  if(!ranked.length) return commVoice;
-  if(commVoiceChoice){
-    for(var i=0;i<ranked.length;i++)
-      if(ranked[i].name===commVoiceChoice){ commVoice=ranked[i]; return commVoice; }
-  }
-  commVoice=ranked[0];
-  return commVoice;
+  if(!ranked.length) return {a:commVoice,b:commVoiceB};
+  var a=null;
+  if(commVoiceChoice)
+    a=ranked.filter(function(v){return v.name===commVoiceChoice})[0]||null;
+  if(!a) a=ranked[0];
+  /* analyst: a clearly different voice from the top of the list —
+     different accent or a female voice — so it sounds like a real
+     two-person commentary box, not one robot reading everything */
+  var top=ranked.slice(0,10).filter(function(v){return v.name!==a.name});
+  var b=top.filter(function(v){
+    return v.lang!==a.lang
+      || /female|zira|heera|priya|neerja|kajal|veena|aria|jenny|samantha|karen|moira|fiona|tessa|susan|hazel|catherine/i.test(v.name);
+  })[0]||top[0]||a;
+  commVoice=a; commVoiceB=b;
+  return {a:a,b:b};
 }
+function pickCommVoice(){ return pickCommVoices().a; }
+function commShort(name){
+  var parts=String(name||"").trim().split(/\s+/);
+  return parts.length>1? parts[parts.length-1] : parts[0];
+}
+function commLine(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function refreshVoiceSelect(){
   var sel=document.getElementById("voice-select");
   if(!sel) return;
@@ -1949,11 +2109,16 @@ function duckBGM(on){
   try{ bgm.master.gain.setTargetAtTime(on?0.3:0.9,audioCtx.currentTime,0.09); }catch(e){}
 }
 function shortSpeech(text){
-  /* one short, natural line: first sentence, capped length */
-  var t=stripHTMLText(text).replace(/\bPERFECT TIMING!\s*/,"").trim();
-  var m=t.match(/^[^.!?]+[.!?]/);
-  if(m&&m[0].length>=18) t=m[0];
-  if(t.length>118) t=t.slice(0,115).replace(/\s+\S*$/,"")+".";
+  /* keep it broadcast-short but human: up to two sentences, real pauses,
+     numbers spoken the way a commentator says them */
+  var t=stripHTMLText(text)
+    .replace(/\bPERFECT TIMING!\s*/,"")
+    .replace(/\s+—\s+/g,", ")
+    .replace(/(\d+)\s*km\/h/g,"$1 kilometres an hour")
+    .trim();
+  var sentences=t.match(/[^.!?]+[.!?]+/g)||[t];
+  t=sentences.slice(0,2).join(" ").trim();
+  if(t.length>190) t=t.slice(0,186).replace(/\s+\S*$/,"")+".";
   return t;
 }
 var commLastAt=0;
@@ -1961,19 +2126,24 @@ function speakCommentary(text,opts){
   opts=opts||{};
   if(!commentaryOn||!window.speechSynthesis||!text) return false;
   /* never chatter: leave a breath between lines unless it is a big moment */
-  if(!opts.priority&&Date.now()-commLastAt<2600) return false;
+  if(!opts.priority&&Date.now()-commLastAt<2200) return false;
   var busy=commSpeaking;
   try{ busy=busy||window.speechSynthesis.speaking||window.speechSynthesis.pending; }catch(e){}
   if(busy&&!opts.priority) return false;
   try{
     if(opts.priority) window.speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(shortSpeech(text));
-    var voice=pickCommVoice();
+    var voices=pickCommVoices();
+    var voice=opts.voice==="b"? voices.b : voices.a;
     if(voice){ u.voice=voice; u.lang=voice.lang; } else u.lang="en-IN";
-    /* slower + lower = calmer, more human; ignore excitable call-site values */
-    u.rate=clamp(opts.rate||0.95,0.9,0.98);
-    u.pitch=clamp(opts.pitch||0.85,0.8,0.9);
-    u.volume=0.95;
+    /* delivery follows the moment: calm and measured for chat, faster,
+       higher and louder for a six or a wicket — with a touch of random
+       variation so no two lines are read exactly the same way */
+    var excite=opts.excite!=null? clamp(opts.excite,0,1) : (opts.priority?0.5:0.2);
+    var jitter=function(){ return (Math.random()-0.5)*0.045; };
+    u.rate=clamp((opts.rate||(0.94+excite*0.2))+jitter(),0.88,1.22);
+    u.pitch=clamp((opts.pitch||(0.9+excite*0.26))+jitter(),0.82,1.3);
+    u.volume=clamp(0.92+excite*0.08,0,1);
     commLastAt=Date.now();
     var token=++commToken;
     commSpeaking=true;
@@ -1981,6 +2151,16 @@ function speakCommentary(text,opts){
     duckBGM(true);
     function done(){
       if(token!==commToken) return;
+      /* analyst chimes in after the play-by-play, like a real broadcast */
+      if(opts.follow&&commentaryOn){
+        var follow=opts.follow; opts.follow=null;
+        setTimeout(function(){
+          if(token!==commToken||!commentaryOn){ commSpeaking=false;
+            document.body.classList.remove("speaking"); duckBGM(false); return; }
+          speakCommentary(follow,{voice:"b",excite:0.16,priority:true});
+        },320);
+        return;
+      }
       commSpeaking=false;
       document.body.classList.remove("speaking");
       duckBGM(false);
@@ -1999,7 +2179,8 @@ function speakWhenIdle(text,opts,guard){
     var busy=commSpeaking;
     try{ busy=busy||(window.speechSynthesis&&(window.speechSynthesis.speaking||window.speechSynthesis.pending)); }catch(e){}
     if(busy&&tries++<7){ setTimeout(attempt,650); return; }
-    var o={rate:opts.rate,pitch:opts.pitch,priority:!!opts.priority||busy};
+    var o={rate:opts.rate,pitch:opts.pitch,excite:opts.excite,voice:opts.voice,
+           follow:opts.follow,priority:!!opts.priority||busy};
     speakCommentary(text,o);
   }
   setTimeout(attempt,opts.delay||0);
@@ -2037,24 +2218,55 @@ function speakLotIntro(p){
   /* key moments only: one short welcome, then let the room breathe */
   if(!auctionWelcomePending) return;
   auctionWelcomePending=false;
-  speakWhenIdle("Welcome to the Auction XI room. First up, "+p.name+".",
+  speakWhenIdle("Welcome to the Auction XI room, everyone. First name out of the hat, "+p.name+".",
     {delay:250},function(){
       return S&&S.lot&&S.lot.player.id===p.id&&!S.lot.over
         &&!$("screen-auction").classList.contains("hidden");
     });
 }
-function speakMatchBall(text,kind,milestone){
+function analystLine(kind,ctx){
+  var score=ctx? ctx.batTeam+" "+ctx.runs+" for "+ctx.wkts
+    +", "+ctx.overs+" overs gone." : "";
+  var pool={
+    six:["Right in the slot, and he didn't miss out. You just can't bowl there.",
+         "That was picked up so early. Wonderful hitting.",
+         "The bowler will be kicking himself, that was asking for it."],
+    four:["Glorious timing. The fielder didn't even bother moving.",
+          "That's raced away. No chance for anyone out there.",
+          "Lovely hands, just guided it into the gap."],
+    wicket:["That's the breakthrough they were desperate for.",
+            "He'll be furious with himself. That was there to be hit.",
+            "The pressure told in the end. Big moment in this game."],
+    milestone:["Listen to that crowd. What an innings this is turning into.",
+               "He's played beautifully. Barely a false shot all day."]
+  }[kind]||[];
+  if(score&&Math.random()<0.45) return score;
+  return pool.length? commLine(pool) : score;
+}
+function speakMatchBall(text,kind,milestone,ctx){
   if(!text) return;
   var big=kind==="four"||kind==="six"||kind==="wicket";
   var inningsBreak=/Innings break/.test(text);
-  if(!big&&!milestone&&!inningsBreak) return; /* dots and singles: silence */
   if(inningsBreak&&!big&&!milestone){
     var tail=text.slice(text.indexOf("Innings break"));
-    speakCommentary(tail,{priority:true});
+    speakCommentary(tail,{priority:true,excite:0.35,
+      follow:"Plenty to think about in the break. We'll be back for the chase."});
     return;
   }
-  speakCommentary(milestone&&!big? milestone : text,
-    {priority:kind==="wicket"||!!milestone});
+  if(milestone&&!big){
+    speakCommentary(milestone,{priority:true,excite:0.85,
+      follow:analystLine("milestone",ctx)});
+    return;
+  }
+  if(big){
+    speakCommentary(text,{priority:true,
+      excite:kind==="six"?1:kind==="wicket"?0.92:0.78,
+      follow:analystLine(kind,ctx)});
+    return;
+  }
+  /* quiet balls stay quiet — except a calm word at the end of the over */
+  if(ctx&&ctx.overEnd&&ctx.overSummary)
+    speakCommentary(ctx.overSummary,{voice:"b",excite:0.14});
 }
 
 /* ================= State ================= */
@@ -2125,7 +2337,7 @@ function show(id){
   ["screen-home","screen-retain","screen-auction","screen-squads","screen-season","screen-champion","screen-match","screen-result"].forEach(function(s){
     $(s).classList.toggle("hidden",s!==id);
   });
-  if(id!=="screen-match") document.body.classList.remove("match-live-on");
+  if(id!=="screen-match"){ document.body.classList.remove("match-live-on"); restoreMatchMenu(); }
   window.scrollTo(0,0);
 }
 
@@ -2447,9 +2659,12 @@ function endLot(winnerId,price,delay){
     sndHammer();
     spawnAuctionConfetti(t.color,winnerId===S.userTeamId||price>=15);
     if(winnerId===S.userTeamId) sndSold(); else beep(440,0.15);
-    speakCommentary("Sold. "+p.name+" to "
-      +(winnerId===S.userTeamId?"your team":t.name)+", "+moneySpeech(price)+".",
-      {priority:true});
+    speakCommentary(commLine([
+        "Sold! "+p.name+" is going to "+(winnerId===S.userTeamId?"your team":t.name)
+          +", for "+moneySpeech(price)+".",
+        p.name+", sold, to "+(winnerId===S.userTeamId?"you":t.name)+". "
+          +moneySpeech(price)+", and the hammer comes down."]),
+      {priority:true,excite:price>=15?0.9:price>=8?0.65:0.45});
   }else{
     S.unsold.push(p);
     logLine("<b>UNSOLD</b> — "+esc(p.name)+" goes back into the pool.","unsold-line");
@@ -2457,7 +2672,8 @@ function endLot(winnerId,price,delay){
     $("sold-big").style.color="var(--red)";
     $("sold-sub").textContent="Nobody wanted "+p.name+" at "+fmt(p.base);
     sndHammer(); beep(196,0.25);
-    speakCommentary("Unsold. "+p.name+" goes back.",{priority:true});
+    speakCommentary("No takers for "+p.name+". He goes back into the pool.",
+      {priority:true,voice:"b",excite:0.14});
   }
   $("sold-banner").classList.add("show");
   renderBidZone(); renderTable(); renderYourSquad();
@@ -2540,8 +2756,9 @@ function finishAuction(){
   });
   renderSquads();
   show("screen-squads");
-  speakCommentary("Auction complete. Your eleven is ready.",
-    {priority:true});
+  speakCommentary("And that is the auction done. Your eleven is ready, skipper.",
+    {priority:true,excite:0.55,
+     follow:"Now the real business begins, out in the middle."});
 }
 function renderSquads(){
   var me=userTeam(), myDef=teamDef(S.userTeamId);
@@ -2721,8 +2938,9 @@ function startSeason(){
   renderSeasonHub();
   show("screen-season");
   sndSold();
-  speakCommentary("The season begins. League matches against all three rivals, "
-    +"then the top two meet in the final.",{priority:true,rate:1.03,pitch:0.94});
+  speakCommentary("The season begins. Three league matches, and the top two meet in the final.",
+    {priority:true,excite:0.5,
+     follow:"Every game matters from here. Let's see who handles the pressure."});
 }
 function restoreSeason(){
   var d=loadSavedSeason(); if(!d) return;
@@ -2861,30 +3079,43 @@ function renderChampion(){
   $("champion-sub").textContent=sub;
   $("champion-table").innerHTML=pointsTableHTML();
   if(youChamp) sndSold();
-  speakCommentary((youChamp?"You are the champions! ":teamDef(champ).name+" are the champions. ")+sub,
-    {priority:true,rate:1.04,pitch:0.98});
+  speakCommentary((youChamp?"You are the champions! ":teamDef(champ).name+" are the champions! ")+sub,
+    {priority:true,excite:0.95,
+     follow:"What a season it has been. The trophy lift is coming up."});
 }
 
 /* ================= Match ================= */
 var COMM={
-  dot:["{bowl} beats the bat! {bat} swings and misses.","Dot ball. {bowl} keeps it tight, {bat} can only defend.",
-       "{bat} looks for the gap, finds the fielder. No run.","Beauty from {bowl}! {bat} is lucky to survive that."],
-  one:["Worked away into the deep, {bat} crosses for one.","{bat} nudges it off the pads, single taken.",
-       "Pushed to long-on, easy single for {bat}.","{bat} drops it short and scampers through."],
-  two:["Placed into the gap, {bat} comes back for two.","Good running! {bat} turns one into two."],
-  three:["Chased down near the rope — three runs to {bat}!"],
-  four:["FOUR! {bat} creams {bowl} through the covers!","FOUR! Short and punished by {bat}, no chance for the fielder!",
-        "FOUR! {bat} threads it past point, pure timing.","FOUR! {bowl} strays onto the pads and {bat} flicks it away."],
-  six:["SIX! {bat} launches {bowl} into the second tier!","SIX! Massive hit from {bat}, that is out of the ground!",
-       "SIX! {bat} picks the length early and deposits it over long-on!"],
-  wicket:["WICKET! {bowl} strikes — {bat} has to go!","GONE! {bat} holes out, {bowl} gets the breakthrough!",
-          "WICKET! Timber! {bowl} smashes through {bat}'s defence!","OUT! {bat} skies it and the catch is taken. {bowl} celebrates!"],
-  wide:["{bowl} sprays it down leg — wide called."],
-  noball:["{bowl} oversteps — no ball! Free run."]
+  dot:["Oh, he's beaten him! {bats} has a swing and a miss.",
+       "Dot ball. {bowls} keeps it tight, {bats} can only block it out.",
+       "{bats} looks for the gap, picks out the fielder. No run.",
+       "That's a beauty from {bowls}! {bats} is lucky to still be there."],
+  one:["Worked away into the deep, and they'll cross for one.",
+       "{bats} nudges it off the pads, easy single.",
+       "Pushed down to long-on, just the one.",
+       "Dropped short, and {bats} scampers through."],
+  two:["Placed into the gap, and {bats} comes back for two. Good running.",
+       "They'll turn one into two here, well run by {bats}."],
+  three:["Chased down just inside the rope, and they run three!"],
+  four:["Oh, that's glorious! {bats} creams it through the covers, four runs!",
+        "Short, and punished! {bats} puts it away, no chance for the fielder!",
+        "Threaded past point, pure timing from {bats}. That's four.",
+        "Straying onto the pads, and {bats} flicks it away for four. Too easy."],
+  six:["Oh, that's huge! {bats} launches it into the stands, six runs!",
+       "Massive! {bats} has sent that clean out of the ground!",
+       "Picked the length early, and deposited over long-on. What a hit from {bats}!",
+       "Up, up, and away it goes! {bats} clears the rope with ease!"],
+  wicket:["Gone! {bowls} strikes, and {bats} has to walk back!",
+          "He's holed out! {bats} skies it, and the catch is taken. {bowls} is delighted!",
+          "Timber! {bowls} smashes through the defence, the stumps are everywhere!",
+          "Out! {bats} goes big, doesn't get hold of it, and that's the end of him."],
+  wide:["Sprayed down the leg side, that's called wide."],
+  noball:["He's overstepped. No ball called, free run."]
 };
 function comm(kind,bat,bowl){
-  var arr=COMM[kind];
-  return arr[Math.floor(Math.random()*arr.length)].split("{bat}").join(bat).split("{bowl}").join(bowl);
+  return commLine(COMM[kind])
+    .split("{bats}").join(commShort(bat)).split("{bowls}").join(commShort(bowl))
+    .split("{bat}").join(bat).split("{bowl}").join(bowl);
 }
 function battingOrder(teamId){
   return S.teams[teamId].squad.map(function(s){return s.player}).slice().sort(function(a,b){
@@ -2921,6 +3152,7 @@ function startMatch(){
            deliveryCounts:{},phase:"ready",playToken:0,awaitingContinue:false,justWicket:false,feedback:""};
   show("screen-match");
   document.body.classList.remove("match-live-on");
+  restoreMatchMenu();
   $("toss-box").classList.remove("hidden");
   $("match-live").classList.add("hidden");
   $("coin").textContent="?"; $("coin").classList.remove("spin");
@@ -2931,7 +3163,7 @@ function startMatch(){
     +'<button class="btn btn-ghost" id="call-tails" type="button">Tails</button>';
   $("call-heads").addEventListener("click",function(){doToss("Heads")});
   $("call-tails").addEventListener("click",function(){doToss("Tails")});
-  speakCommentary("Match day. Call heads or tails, skipper.",{priority:true});
+  speakCommentary("Match day, then. Call it in the air, skipper.",{priority:true,excite:0.35});
 }
 function doToss(call){
   var result=Math.random()<0.5?"Heads":"Tails";
@@ -2949,7 +3181,7 @@ function doToss(call){
       $("choose-bat").addEventListener("click",function(){beginMatch(S.userTeamId)});
       $("choose-bowl").addEventListener("click",function(){beginMatch(S.oppId)});
       sndSold();
-      speakCommentary("You won the toss. Bat or bowl?",{priority:true});
+      speakCommentary("You've won the toss. Bat, or bowl?",{priority:true,excite:0.45});
     }else{
       var aiBatsFirst=Math.random()<0.4;
       var firstId=aiBatsFirst? S.oppId : S.userTeamId;
@@ -2957,8 +3189,8 @@ function doToss(call){
         +(aiBatsFirst?"<b>bat</b>":"<b>bowl</b>")+" first.";
       $("toss-actions").innerHTML='<button class="btn btn-gold" id="toss-start" type="button">Start the match</button>';
       $("toss-start").addEventListener("click",function(){beginMatch(firstId)});
-      speakCommentary(teamDef(S.oppId).name+" won the toss and will "
-        +(aiBatsFirst?"bat":"bowl")+" first.",{priority:true});
+      speakCommentary(teamDef(S.oppId).name+" win the toss, and they'll "
+        +(aiBatsFirst?"bat":"bowl")+" first.",{priority:true,excite:0.35});
     }
   },750);
 }
@@ -2971,15 +3203,16 @@ function beginMatch(battingFirstId){
   m.phase="ready"; m.awaitingContinue=false; m.justWicket=false; m.deliveryCounts={};
   m.feedback=m.mode==="play"
     ? (battingFirstId===S.userTeamId
-        ? "You are batting first. Pick a shot, face the ball, and swing when the timing marker hits the green."
-        : "You are bowling first. Set the length on the pitch, set the speed, then bowl.")
-    : "Auto simulate is on — sit back and watch, or switch to <b>Play yourself</b> anytime.";
+        ? "You're batting first. Face the ball, swing as the marker reaches the green."
+        : "You're bowling first. Set the length and speed, then bowl.")
+    : "Auto simulate on. Open the <b>\u22ee menu</b> to play yourself.";
   $("toss-box").classList.add("hidden");
   $("match-live").classList.remove("hidden");
   $("match-live").classList.remove("drawer-open");
   $("scorecard-btn").textContent="Scorecard";
   $("scorecard-btn").setAttribute("aria-expanded","false");
   document.body.classList.add("match-live-on");
+  assembleMatchMenu();
   /* Match start is a tap, so the browser lets us go fullscreen landscape
      on phones/tablets — the match is a wide-screen game. */
   try{
@@ -2992,7 +3225,9 @@ function beginMatch(battingFirstId){
   feedLine("", "<b>"+esc(teamDef(battingFirstId).name)+"</b> to bat first. "
     +esc(m.cur.batting[0].player.name)+" and "+esc(m.cur.batting[1].player.name)+" walk out to the middle.",null,true);
   $("play-pause-btn").textContent=m.playing?"Pause":"Play";
-  speakCommentary(teamDef(battingFirstId).name+" to bat first.",{priority:true});
+  speakCommentary(teamDef(battingFirstId).name+" to bat first. Here we go.",
+    {priority:true,excite:0.5,
+     follow:"The crowd is in, the lights are on. Let's play."});
   renderMatch();
   updateModeUI();
   updatePlayPanel();
@@ -3055,7 +3290,7 @@ function stepBall(silent,forcedKind,customText){
     m.recent.push(kind); if(m.recent.length>6) m.recent.shift();
     m.lastEvent=(kind==="four"||kind==="six"||kind==="wicket")?kind:null;
   }
-  var speechText="", milestoneText="";
+  var speechText="", milestoneText="", overEnded=false;
   var runsMap={dot:0,one:1,two:2,three:3,four:4,six:6};
   if(kind==="wide"||kind==="noball"){
     inn.runs++; inn.extras++; bowler.runs++;
@@ -3086,14 +3321,15 @@ function stepBall(silent,forcedKind,customText){
         feedLine(ovLabel,speechText,
           {cls:kind==="four"?"four":kind==="six"?"six":r===0?"dot":"",txt:r===0?"•":String(r)});
         if(kind==="six") sndSix();
-        if(before<50&&striker.runs>=50){ crowdCheer(1.1); milestoneText="Fifty for "+striker.player.name+"! The crowd is on its feet.";
+        if(before<50&&striker.runs>=50){ crowdCheer(1.1); milestoneText="Fifty! "+striker.player.name+" brings it up, and the crowd is on its feet.";
           feedLine("","<b>FIFTY for "+esc(striker.player.name)+"!</b> The crowd is on its feet.",null,true); }
-        if(before<100&&striker.runs>=100){ crowdCheer(1.5); milestoneText="Century! "+striker.player.name+" reaches a hundred!";
+        if(before<100&&striker.runs>=100){ crowdCheer(1.5); milestoneText="A hundred! "+striker.player.name+" takes the helmet off. What an innings this is!";
           feedLine("","<b>CENTURY! "+esc(striker.player.name)+" reaches a hundred!</b>",null,true); }
       }
       if(r%2===1){ var t=inn.striker; inn.striker=inn.nonStriker; inn.nonStriker=t; }
     }
     if(inn.balls%6===0 && inn.balls>0){
+      overEnded=true;
       inn.overRuns.push(inn.runs-inn.overStartRuns);
       inn.overStartRuns=inn.runs;
       var tt=inn.striker; inn.striker=inn.nonStriker; inn.nonStriker=tt;
@@ -3102,6 +3338,13 @@ function stepBall(silent,forcedKind,customText){
         +inn.runs+"/"+inn.wkts+" · "+esc(bowler.player.name)+" "+oversText(bowler.balls)+"-"+bowler.runs+"-"+bowler.wkts,null,true);
       if(inn.balls<120 && inn.wkts<10 && !(inn.target&&inn.runs>=inn.target)) pickBowler(inn);
     }
+  }
+  function ballCtx(){
+    return {batTeam:teamDef(inn.batId).name,runs:inn.runs,wkts:inn.wkts,
+      overs:(inn.balls%6===0? String(inn.balls/6) : oversText(inn.balls)),
+      overEnd:overEnded&&inn.balls<120&&inn.wkts<10,
+      overSummary:"End of over "+(inn.balls/6)+". "+teamDef(inn.batId).name
+        +" "+inn.runs+" for "+inn.wkts+"." };
   }
   var inningsOver = inn.balls>=120 || inn.wkts>=10 || (inn.target && inn.runs>=inn.target);
   if(inningsOver){
@@ -3118,12 +3361,12 @@ function stepBall(silent,forcedKind,customText){
     }else{
       m.done=true; m.playing=false; clearInterval(m.timer);
       if(!silent){ if(m.mode==="auto") autoAnimateBall(kind);
-        speakMatchBall(speechText+(milestoneText?" "+milestoneText:""),kind,milestoneText);
+        speakMatchBall(speechText+(milestoneText?" "+milestoneText:""),kind,milestoneText,ballCtx());
         renderMatch(); setTimeout(showResult,m.mode==="play"?1600:900); return kind; }
     }
   }
   if(!silent){ if(m.mode==="auto") autoAnimateBall(kind);
-    speakMatchBall(speechText+(milestoneText?" "+milestoneText:""),kind,milestoneText); renderMatch(); }
+    speakMatchBall(speechText+(milestoneText?" "+milestoneText:""),kind,milestoneText,ballCtx()); renderMatch(); }
   return kind;
 }
 function renderMatch(){
@@ -3209,15 +3452,15 @@ function showResult(){
     $("result-title").textContent="Match tied!";
     $("result-sub").textContent="Scores level — what a game. "+teamDef(i1.batId).name+" "+i1.runs+"/"+i1.wkts
       +" vs "+teamDef(i2.batId).name+" "+i2.runs+"/"+i2.wkts;
-    resultSpeech="Match tied! Scores level. What a game.";
+    resultSpeech="Scores level, it's a tie! What a game of cricket that was.";
   }else{
     var youWon=winnerId===S.userTeamId;
     $("result-title").innerHTML=youWon? 'You <span class="gold">win!</span>' : esc(teamDef(winnerId).name)+" win";
     $("result-sub").textContent=teamDef(winnerId).name+" won "+margin+". "
       +teamDef(i1.batId).name+" "+i1.runs+"/"+i1.wkts+" · "+teamDef(i2.batId).name+" "+i2.runs+"/"+i2.wkts;
     if(youWon) sndSold();
-    resultSpeech=(youWon?"You win! ":teamDef(winnerId).name+" win. ")
-      +teamDef(winnerId).name+" won "+margin+".";
+    resultSpeech=(youWon?"You've done it, you win! ":teamDef(winnerId).name+" win it. ")
+      +"They take it "+margin+".";
   }
   /* player of the match by impact */
   var impact={};
@@ -3236,9 +3479,11 @@ function showResult(){
   var best=Object.keys(impact).map(function(k){
     var x=impact[k]; if(winnerId&&x.team===winnerId) x.score*=1.15; return x;
   }).sort(function(a,b){return b.score-a.score})[0];
-  speakWhenIdle(resultSpeech+" Player of the match: "+best.p.name+", with "
-      +best.runs+" runs"+(best.wkts?" and "+best.wkts+" wickets":"")+".",
-    {rate:1.04,pitch:0.96,delay:450},function(){
+  speakWhenIdle(resultSpeech,
+    {excite:0.85,delay:450,
+     follow:"Player of the match, "+best.p.name+", with "+best.runs+" runs"
+       +(best.wkts?" and "+best.wkts+" wickets":"")+". What a performance."},
+    function(){
       return !$("screen-result").classList.contains("hidden");
     });
   $("potm").innerHTML="Player of the Match: <span class='gold'>"+esc(best.p.name)+"</span> ("
@@ -4295,8 +4540,8 @@ function gfxLoop(now){
   if(!T3){
     try{ T3=t3Init(gfxCanvas); }
     catch(e){
-      var hint=$("scene-hint");
-      if(hint) hint.textContent="3D could not start on this device — gameplay still works.";
+      var fb=$("play-feedback");
+      if(fb) fb.textContent="3D could not start on this device — gameplay still works.";
       window.THREE=null; return;
     }
   }
@@ -4457,7 +4702,7 @@ function resetScene(){
   gfxIdle();
   $("scene-result").className=""; $("scene-result").textContent="";
   $("timing-marker").style.left="0%";
-  $("timing-verdict").textContent="Swing when the marker hits the green";
+  $("timing-verdict").textContent="Timing";
 }
 function updatePlayPanel(){
   var m=S&&S.match; if(!m||!m.cur||m.mode!=="play") return;
@@ -4488,7 +4733,7 @@ function updatePlayPanel(){
     $("bat-controls").classList.toggle("hidden",!batting);
     $("bowl-controls").classList.toggle("hidden",batting);
     $("timing-wrap").classList.toggle("hidden",!batting);
-    $("scene-hint").textContent=batting?"Pick your shot, then face the ball":"Set length + speed, then bowl";
+    $("scene-hint").textContent="";
     if(batting){
       var dur=clamp(1180-(bowler.player.bowl-78)*14-(Math.floor(inn.balls/6)>=15?40:0),760,1240);
       var tot=dur+320, pw2=clamp(78+(striker.player.bat-bowler.player.bowl)*2.6,46,118);
@@ -4554,24 +4799,44 @@ function battingOutcome(shot,errorMs,bat,bowl,leave){
   return {kind:pickWeighted(p),tier:tier,perfectWin:perfectWin};
 }
 function battingCommentary(shot,tier,kind,batName,bowlName){
-  var bat="<b>"+esc(batName)+"</b>", bowl=esc(bowlName);
+  var bat="<b>"+esc(batName)+"</b>", bats=esc(commShort(batName)), bowl=esc(commShort(bowlName));
   if(tier==="leave"){
-    if(kind==="wicket") return "Left alone — and it crashes into the stumps! "+bat+" misjudges "+bowl+" completely. WICKET!";
-    if(kind==="one") return bat+" leaves it, it beats the keeper and they scamper a bye.";
-    return bat+" shoulders arms and lets "+bowl+"'s delivery pass. Dot ball.";
+    if(kind==="wicket") return commLine([
+      "He's left it, and it's crashed into the stumps! Oh, "+bats+", what have you done?",
+      "Shouldered arms, and he's bowled! "+bowl+" can't believe his luck."]);
+    if(kind==="one") return bats+" leaves it, it beats the keeper, and they scamper a bye.";
+    return commLine([
+      bats+" shoulders arms and lets that one pass. Dot ball.",
+      "Left alone by "+bats+". Good leave, that was never hitting the stumps."]);
   }
-  var timing=tier==="perfect"?"PERFECT TIMING! ":tier==="good"?"Well timed. "
-    :tier==="ok"?"Not quite middled. ":"Mistimed! ";
-  if(kind==="six") return timing+bat+" launches "+bowl+" high over long-on — SIX!";
-  if(kind==="four") return timing+(shot==="defend"
-    ? bat+" opens the face and guides "+bowl+" fine for FOUR!"
-    : bat+" creams "+bowl+" through the covers — FOUR!");
-  if(kind==="wicket") return timing+(shot==="loft"
-    ? bat+" skies "+bowl+" and the fielder settles under it. WICKET!"
-    : bowl+" strikes — "+bat+" has to go. WICKET!");
-  if(kind==="dot") return timing+bowl+" keeps "+bat+" quiet. Dot ball.";
+  var sweet=tier==="perfect", good=tier==="good";
+  if(kind==="six") return commLine(sweet?[
+      "Oh, that's timed to perfection! "+bats+" launches "+bowl+" high over long-on, six runs!",
+      "Clean as a whistle! "+bats+" sends that sailing into the stands!",
+      "What a strike! Right off the middle, and it's gone all the way!"]
+    :["He's got hold of that one! "+bats+" clears the rope, six!",
+      "Up in the air, and it's landed beyond the boundary. Six to "+bats+"!"]);
+  if(kind==="four") return shot==="defend"
+    ? commLine(["Opened the face, guided it fine, and that's four. Clever batting from "+bats+".",
+                "Soft hands from "+bats+", and it races away to the fence."])
+    : commLine(sweet?[
+        "Oh, that's a cracking shot! "+bats+" creams "+bowl+" through the covers, four!",
+        "Pure timing! That has raced away off "+bats+"'s bat."]
+      :["Punched through the gap, and that's four for "+bats+".",
+        "Short of a length, and "+bats+" puts it away. Four runs."]);
+  if(kind==="wicket") return shot==="loft"
+    ? commLine(["He's skied it! "+bats+" goes big, the fielder settles under it, and he's gone!",
+                "Straight up in the air, and taken! "+bowl+" gets his man."])
+    : commLine(["Gone! "+bowl+" strikes, and "+bats+" has to walk back.",
+                "That's the wicket "+bowl+" wanted. "+bats+" departs."]);
+  if(kind==="dot") return commLine([
+    "Dot ball. "+bowl+" keeps "+bats+" quiet there.",
+    good? "Well bowled, "+bats+" can only defend that one."
+        : "Beaten! "+bats+" swings, and misses completely."]);
   var runs={one:"a single",two:"two runs",three:"three runs"}[kind];
-  return timing+bat+" works "+bowl+" away for "+runs+".";
+  return commLine([
+    bats+" works "+bowl+" away for "+runs+".",
+    "Into the gap, and they'll take "+runs+"."]);
 }
 function startBattingDelivery(){
   var m=S.match, inn=m.cur;
@@ -4697,21 +4962,36 @@ function bowlingOutcome(lengthM,speedKph,line,bat,bowl,inn,repeatCount){
   return pickWeighted(p);
 }
 function bowlingCommentary(lengthM,speedKph,line,kind,batName,bowlName){
-  var bat="<b>"+esc(batName)+"</b>", bowl=esc(bowlName);
+  var bat="<b>"+esc(batName)+"</b>", bats=esc(commShort(batName)), bowl=esc(commShort(bowlName));
   var zone=lengthZone(lengthM), d=DELIVERY_LABEL[zone].toLowerCase();
-  var ball=speedKph+" km/h "+d;
   if(kind==="wicket"){
-    if(zone==="yorker") return "YORKER at "+speedKph+" km/h! "+bowl+" spears it in at the toes and "+bat+" is bowled!";
-    if(zone==="bouncer"||zone==="short") return bat+" takes on "+bowl+"'s "+ball+" and holes out! WICKET!";
-    return bowl+" strikes with a "+ball+" "+LINE_LABEL[line]+" — "+bat+" has to go! WICKET!";
+    if(zone==="yorker") return commLine([
+      "The yorker, at "+speedKph+" km/h, and he's bowled him! "+bats+" had no answer to that!",
+      "Speared in at the toes! "+bowl+" knocks "+bats+" over with a beauty!"]);
+    if(zone==="bouncer"||zone==="short") return commLine([
+      "He takes on the short ball, and holes out! "+bats+" falls into the trap!",
+      "Top edge, and taken! The bouncer does the trick for "+bowl+"."]);
+    return commLine([
+      "Gone! "+bowl+" strikes with the "+d+", and "+bats+" has to go!",
+      "That's the breakthrough! "+bats+" is on his way back."]);
   }
-  if(kind==="six") return bat+" reads the "+ball+" from "+bowl+" and launches it — SIX!";
-  if(kind==="four") return bat+" punishes "+bowl+"'s "+ball+" "+LINE_LABEL[line]+" — FOUR!";
-  if(kind==="wide") return bowl+"'s "+ball+" slides too far "+LINE_LABEL[line]+" — wide called.";
-  if(kind==="noball") return bowl+" oversteps with the "+ball+" — no ball!";
-  if(kind==="dot") return "Dot ball. "+bowl+"'s "+ball+" "+LINE_LABEL[line]+" beats "+bat+".";
+  if(kind==="six") return commLine([
+    "Oh, he's picked that up beautifully. "+bats+" launches the "+d+" for six.",
+    "Too full, too straight, and "+bats+" deposits it over the rope. Six runs."]);
+  if(kind==="four") return commLine([
+    "Punished! "+bats+" puts the "+d+" away for four.",
+    "That's been creamed through the covers. Four to "+bats+"."]);
+  if(kind==="wide") return commLine([
+    "That's slid too far "+LINE_LABEL[line]+", called wide.",
+    "Too wide from "+bowl+", the umpire stretches his arms."]);
+  if(kind==="noball") return "He's overstepped. No ball called, extra run.";
+  if(kind==="dot") return commLine([
+    "Dot ball. The "+d+" at "+speedKph+" km/h beats "+bats+".",
+    "Good ball from "+bowl+", "+bats+" can only block it out."]);
   var runs={one:"a single",two:"two runs",three:"three runs"}[kind];
-  return bat+" works "+bowl+"'s "+ball+" away for "+runs+".";
+  return commLine([
+    bats+" works it away for "+runs+".",
+    "Nudged into the gap, "+runs+" to "+bats+"."]);
 }
 function startBowlingDelivery(){
   var m=S.match, inn=m.cur;
@@ -4862,6 +5142,65 @@ function goLandscape(){
     if(req&&req.then) req.then(lock).catch(lock); else lock();
   }catch(e){ lock(); }
 }
+/* ---- Match ⋮ menu: non-essential buttons move in here during a match
+   (music, commentary, scorecard, skips, mode, fullscreen) so the HUD
+   stays clean. Nodes are moved, not copied, so every listener and
+   label update keeps working; they move back when the match ends. ---- */
+var matchMenuAssembled=false;
+function closeMatchMenu(){
+  var menu=$("match-menu"), btn=$("match-menu-btn");
+  if(menu) menu.classList.add("hidden");
+  if(btn) btn.setAttribute("aria-expanded","false");
+}
+function assembleMatchMenu(){
+  if(matchMenuAssembled) return;
+  var body=$("match-menu-body"); if(!body) return;
+  var groups=[
+    ["Mode",["mode-seg","play-pause-btn","speed-seg","next-ball-btn"]],
+    ["Match",["scorecard-btn","skip-innings-btn","skip-match-btn"]],
+    ["Sound & screen",["music-btn","fx-btn","commentary-btn","voice-pick","landscape-btn"]]
+  ];
+  groups.forEach(function(g){
+    var sec=document.createElement("div");
+    sec.className="menu-sec"; sec.textContent=g[0];
+    body.appendChild(sec);
+    g[1].forEach(function(id){ var el=$(id); if(el) body.appendChild(el); });
+  });
+  matchMenuAssembled=true;
+  closeMatchMenu();
+}
+function restoreMatchMenu(){
+  if(!matchMenuAssembled) return;
+  var audio=document.querySelector(".audio-bar");
+  var controls=document.querySelector("#match-live .controls");
+  if(audio) ["landscape-btn","music-btn","fx-btn","commentary-btn","voice-pick"]
+    .forEach(function(id){ var el=$(id); if(el) audio.appendChild(el); });
+  if(controls) ["mode-seg","play-pause-btn","speed-seg","next-ball-btn",
+      "scorecard-btn","skip-innings-btn","skip-match-btn"]
+    .forEach(function(id){ var el=$(id); if(el) controls.appendChild(el); });
+  var body=$("match-menu-body"); if(body) body.innerHTML="";
+  matchMenuAssembled=false;
+  closeMatchMenu();
+}
+$("match-menu-btn").addEventListener("click",function(){
+  var menu=$("match-menu"), open=menu.classList.toggle("hidden")===false;
+  this.setAttribute("aria-expanded",open?"true":"false");
+  if(open) beep(660,0.05);
+});
+/* action items close the menu; toggles (music/commentary) stay open */
+$("match-menu-body").addEventListener("click",function(e){
+  if(e.target.closest("#scorecard-btn,#skip-innings-btn,#skip-match-btn,"
+      +"#landscape-btn,#next-ball-btn,#mode-seg button")) closeMatchMenu();
+});
+document.addEventListener("click",function(e){
+  var menu=$("match-menu");
+  if(!menu||menu.classList.contains("hidden")) return;
+  if(e.target.closest&&e.target.closest("#match-menu-wrap")) return;
+  closeMatchMenu();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape") closeMatchMenu();
+});
 $("landscape-btn").addEventListener("click",goLandscape);
 $("scorecard-btn").addEventListener("click",function(){
   var live=$("match-live"), open=live.classList.toggle("drawer-open");
@@ -4880,7 +5219,8 @@ refreshVoiceSelect();
 $("voice-select").addEventListener("change",function(e){
   commVoiceChoice=e.target.value||null;
   pickCommVoice();
-  if(commentaryOn) speakCommentary("Commentary on.",{priority:true});
+  if(commentaryOn) speakCommentary("Oh, that's a cracking shot, straight down the ground!",
+    {priority:true,excite:0.7});
 });
 $("music-btn").addEventListener("click",function(){
   musicOn=!musicOn;
@@ -4898,7 +5238,7 @@ $("commentary-btn").addEventListener("click",function(){
   updateAudioButtons();
   if(commentaryOn){
     pickCommVoice();
-    speakCommentary("Commentary on.",{priority:true});
+    speakCommentary("And we're back with you.",{priority:true,excite:0.3});
   }else stopCommentary();
 });
 document.addEventListener("visibilitychange",function(){
@@ -5109,6 +5449,9 @@ $("next-ball-btn").addEventListener("click",function(){
 });
 $("skip-innings-btn").addEventListener("click",function(){
   var m=S.match; if(!m||m.done) return;
+  $("match-live").classList.remove("drawer-open");
+  $("scorecard-btn").textContent="Scorecard";
+  $("scorecard-btn").setAttribute("aria-expanded","false");
   stopCommentary();
   cancelPlay();
   m.playing=false; $("play-pause-btn").textContent="Play";
@@ -5120,12 +5463,13 @@ $("skip-innings-btn").addEventListener("click",function(){
     m.awaitingContinue=false; m.justWicket=false;
     m.feedback="Skipped to the 2nd innings — "+esc(teamDef(m.cur.batId).name)+" need <b>"+m.cur.target+"</b>.";
     renderMatch(); updatePlayPanel();
-    speakCommentary(teamDef(m.cur.batId).name+" need "+m.cur.target+" to win.",
-      {priority:true});
+    speakCommentary(teamDef(m.cur.batId).name+" need "+m.cur.target+" to win this one.",
+      {priority:true,excite:0.45});
   }
 });
 $("skip-match-btn").addEventListener("click",function(){
   var m=S.match; if(!m||m.done) return;
+  $("match-live").classList.remove("drawer-open");
   stopCommentary();
   cancelPlay();
   m.playing=false;
