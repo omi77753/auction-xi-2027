@@ -752,12 +752,130 @@
   }
   #bat-action-btn,#bowl-action-btn{position:sticky;bottom:0;z-index:3;
     box-shadow:0 -10px 22px rgba(8,17,32,.85),0 8px 26px rgba(245,197,66,.28)}
+
+  /* ================================================================
+     FULL-SCREEN LANDSCAPE MATCH — the 3D pitch IS the screen.
+     No scrolling page, no big panels over the play: HUD overlays
+     on the edges, TV scorebug along the bottom, scorecard only
+     opens as a drawer when tapped.
+     ================================================================ */
+  #landscape-btn{background:linear-gradient(180deg,var(--gold2),var(--gold));
+    color:#231a02;border-color:transparent;font-weight:800}
+  body.match-live-on{overflow:hidden;height:100dvh}
+  body.match-live-on .wrap{max-width:none;padding:0}
+  body.match-live-on .audio-bar{position:fixed;top:8px;right:10px;z-index:70;
+    margin:0;gap:6px;flex-wrap:nowrap}
+  body.match-live-on .audio-bar .pill{padding:4px 10px;font-size:.8rem;min-height:2rem;
+    background:rgba(5,13,26,.8);backdrop-filter:blur(6px)}
+  body.match-live-on .voice-pick{display:none}
+  body.match-live-on #match-live{position:fixed;inset:0;z-index:40;background:#081120}
+  body.match-live-on .play-panel{position:absolute;inset:0;display:block;
+    padding:0;margin:0;border:0;border-radius:0;background:#0a1830}
+  body.match-live-on .play-panel.hidden{display:block}
+  body.match-live-on .pitch{position:absolute;inset:0;height:100%;min-height:0;
+    margin:0;border:0;border-radius:0;grid-column:auto;grid-row:auto}
+  body.match-live-on .play-head{position:absolute;top:10px;left:10px;z-index:20;
+    max-width:min(440px,44vw);background:rgba(5,13,26,.8);
+    border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:9px 13px;
+    backdrop-filter:blur(6px)}
+  body.match-live-on .play-head h3{font-size:1.35rem}
+  body.match-live-on .play-head p{font-size:.86rem}
+  body.match-live-on #play-ball-label{font-size:.8rem;padding:4px 10px;white-space:nowrap}
+  body.match-live-on #pov-label{top:auto;bottom:202px;left:12px}
+  body.match-live-on #speed-pill{top:104px;right:12px}
+  body.match-live-on #scene-hint{bottom:158px}
+  body.match-live-on .controls{position:absolute;top:46px;right:10px;z-index:25;
+    margin:0;justify-content:flex-end;max-width:62vw}
+  body.match-live-on .controls .btn{padding:7px 12px;font-size:.86rem;min-height:2.2rem;
+    background:rgba(5,13,26,.8);backdrop-filter:blur(6px)}
+  body.match-live-on .controls .btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold))}
+  body.match-live-on .controls .seg button{padding:7px 11px;min-height:2.2rem;font-size:.86rem}
+  body.match-live-on .controls .seg{background:rgba(5,13,26,.8);backdrop-filter:blur(6px)}
+  body.match-live-on #bat-controls,body.match-live-on #bowl-controls{
+    position:absolute;right:10px;top:104px;bottom:92px;width:min(296px,32vw);
+    z-index:22;overflow-y:auto;margin:0;max-height:none;padding:12px;
+    background:rgba(5,13,26,.84);border:1px solid rgba(255,255,255,.16);
+    border-radius:16px;backdrop-filter:blur(7px);scrollbar-width:thin}
+  body.match-live-on .choice-label{margin:11px 0 6px}
+  body.match-live-on .choice-label:first-child{margin-top:0}
+  body.match-live-on .choice-btn{padding:8px 10px;min-height:2.6rem;
+    background:rgba(255,255,255,.07)}
+  body.match-live-on .play-action{padding:13px;font-size:1.2rem;margin-top:12px}
+  body.match-live-on .timing-wrap{position:absolute;left:12px;bottom:92px;z-index:21;
+    right:calc(min(296px,32vw) + 34px);margin:0;padding:8px 12px;border-radius:12px;
+    background:rgba(5,13,26,.8);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px)}
+  body.match-live-on #play-feedback{position:absolute;left:12px;bottom:152px;z-index:20;
+    max-width:min(520px,50vw);margin:0;padding:8px 12px;border-radius:12px;
+    background:rgba(5,13,26,.74);font-size:.92rem;backdrop-filter:blur(6px)}
+  body.match-live-on #play-feedback:empty{display:none}
+  body.match-live-on #play-continue-btn{position:absolute;right:10px;bottom:110px;
+    width:min(296px,32vw);z-index:23;margin:0}
+  /* Ball-by-ball / worm / scorecard: hidden drawer, never over the play */
+  body.match-live-on .match-grid{position:absolute;left:10px;top:104px;bottom:92px;
+    width:min(560px,58vw);z-index:30;display:none;overflow-y:auto;margin:0;
+    grid-template-columns:minmax(0,1fr);gap:10px;padding:12px;
+    background:rgba(5,13,26,.94);border:1px solid rgba(255,255,255,.18);
+    border-radius:16px;backdrop-filter:blur(8px)}
+  body.match-live-on #match-live.drawer-open .match-grid{display:grid}
+  body.match-live-on .match-grid .card{padding:12px;background:rgba(255,255,255,.04)}
+  body.match-live-on .feed{max-height:none}
+  /* Auto simulate: 3D stays full-screen, compact ball-by-ball bottom-left */
+  body.match-live-on #match-live.auto #bat-controls,
+  body.match-live-on #match-live.auto #bowl-controls,
+  body.match-live-on #match-live.auto .timing-wrap,
+  body.match-live-on #match-live.auto #play-continue-btn{display:none !important}
+  body.match-live-on #match-live.auto .match-grid{display:grid;top:auto;
+    width:min(400px,44vw);max-height:44dvh}
+  body.match-live-on #match-live.auto .match-grid > div:last-child{display:none}
+  body.match-live-on #match-live.auto.drawer-open .match-grid{top:104px;
+    width:min(560px,58vw);max-height:none}
+  body.match-live-on #match-live.auto.drawer-open .match-grid > div:last-child{display:block}
+  /* Toss fits a landscape phone screen */
+  .toss-box{max-width:760px;margin:0 auto}
+  @media (orientation:landscape) and (max-height:600px){
+    .toss-box{padding:16px 20px}
+    .toss-box .coin{width:72px;height:72px;margin:8px auto;font-size:1.15rem}
+    body.match-live-on .play-head{padding:7px 11px}
+    body.match-live-on .play-head h3{font-size:1.15rem}
+    body.match-live-on .play-head p{display:none}
+    body.match-live-on #fx-btn{display:none}
+    body.match-live-on .controls{top:42px}
+    body.match-live-on #bat-controls,body.match-live-on #bowl-controls{
+      top:92px;bottom:84px;width:min(252px,34vw);padding:10px}
+    body.match-live-on .choice-btn span{display:none}
+    body.match-live-on .choice-btn{min-height:2.35rem}
+    body.match-live-on .choice-label{font-size:.72rem;margin:9px 0 5px}
+    body.match-live-on .bowler-chip{padding:6px 9px;font-size:.85rem}
+    body.match-live-on .seg button{padding:6px 9px;min-height:2.1rem}
+    body.match-live-on .timing-wrap{bottom:84px;right:calc(min(252px,34vw) + 32px)}
+    body.match-live-on #play-feedback{bottom:140px;font-size:.86rem;max-width:46vw}
+    body.match-live-on #scene-hint{bottom:140px}
+    body.match-live-on #pov-label{bottom:190px}
+    body.match-live-on .controls .btn,body.match-live-on .controls .seg button{
+      padding:5px 8px;font-size:.78rem;min-height:2rem}
+    body.match-live-on #speed-pill{top:92px}
+    body.match-live-on .match-grid{top:92px;bottom:84px}
+    body.match-live-on #match-live.auto .match-grid{top:auto;bottom:84px}
+    body.match-live-on #match-live.auto.drawer-open .match-grid{top:92px}
+  }
+  /* Portrait fallback (rotate prompt dismissed): still one screen, no scroll */
+  @media (orientation:portrait) and (max-width:700px){
+    body.match-live-on .play-head{max-width:64vw}
+    body.match-live-on .controls{top:auto;bottom:calc(46dvh + 96px);max-width:96vw}
+    body.match-live-on #bat-controls,body.match-live-on #bowl-controls{
+      left:10px;right:10px;width:auto;top:auto;bottom:92px;max-height:42dvh}
+    body.match-live-on .timing-wrap{right:12px;bottom:calc(42dvh + 104px)}
+    body.match-live-on #play-feedback{bottom:calc(42dvh + 162px);max-width:calc(100vw - 24px)}
+    body.match-live-on .match-grid{width:calc(100vw - 20px);top:110px}
+    body.match-live-on #match-live.auto .match-grid{width:calc(100vw - 20px)}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="audio-bar">
-    <button class="pill" id="landscape-btn" type="button">⛶ Landscape</button>
+    <button class="pill" id="landscape-btn" type="button">⛶ Play landscape fullscreen</button>
     <button class="pill" id="music-btn" type="button" aria-pressed="true">♪ Music: On</button>
     <button class="pill" id="fx-btn" type="button" aria-pressed="true">Sound FX: On</button>
     <button class="pill" id="commentary-btn" type="button" aria-pressed="true">Commentary: On</button>
@@ -1077,6 +1195,7 @@
           <button type="button" data-speed="160">5×</button>
         </div>
         <button class="btn btn-ghost hidden" id="next-ball-btn" type="button">Next ball</button>
+        <button class="btn btn-ghost" id="scorecard-btn" type="button" aria-expanded="false">Scorecard</button>
         <button class="btn btn-ghost" id="skip-innings-btn" type="button">Skip innings</button>
         <button class="btn btn-ghost" id="skip-match-btn" type="button">Skip to result</button>
       </div>
@@ -1148,7 +1267,7 @@
         <p id="play-feedback" aria-live="polite"></p>
       </div>
 
-      <div class="match-grid">
+      <div class="match-grid" id="match-drawer">
         <div class="card"><h3>Ball by ball</h3><div class="feed" id="feed"></div></div>
         <div>
           <div class="card" style="margin-bottom:16px"><h3>Runs per over</h3>
@@ -2697,7 +2816,15 @@ function beginMatch(battingFirstId){
     : "Auto simulate is on — sit back and watch, or switch to <b>Play yourself</b> anytime.";
   $("toss-box").classList.add("hidden");
   $("match-live").classList.remove("hidden");
+  $("match-live").classList.remove("drawer-open");
+  $("scorecard-btn").textContent="Scorecard";
+  $("scorecard-btn").setAttribute("aria-expanded","false");
   document.body.classList.add("match-live-on");
+  /* Match start is a tap, so the browser lets us go fullscreen landscape
+     on phones/tablets — the match is a wide-screen game. */
+  try{
+    if(window.matchMedia("(max-width:1024px)").matches) goLandscape();
+  }catch(e){}
   m.recent=[]; m.lastEvent=null;
   $("feed").innerHTML="";
   $("worm-a").textContent=teamDef(battingFirstId).name;
@@ -2749,6 +2876,13 @@ function ballOutcome(inn){
   var keys=["wicket","dot","one","two","three","four","six","wide","noball"];
   for(var i=0;i<keys.length;i++){ r-=p[keys[i]]; if(r<=0) return keys[i]; }
   return "one";
+}
+/* Auto-simulate balls still play out in 3D on the full-screen pitch */
+function autoAnimateBall(kind){
+  gfxSync();
+  GFX.delivery="good"; GFX.lineOff=0; GFX.speedKph=132;
+  gfxResult(kind,"drive",{leave:kind==="wicket",miss:kind==="dot"});
+  showSceneResult(kind);
 }
 function stepBall(silent,forcedKind,customText){
   var m=S.match, inn=m.cur;
@@ -2823,15 +2957,19 @@ function stepBall(silent,forcedKind,customText){
         +inn.runs+"/"+inn.wkts+"</b>. "+esc(teamDef(second.batId).name)+" need <b>"+target+"</b> to win.",null,true);
     }else{
       m.done=true; m.playing=false; clearInterval(m.timer);
-      if(!silent){ speakMatchBall(speechText+(milestoneText?" "+milestoneText:""),kind,milestoneText);
+      if(!silent){ if(m.mode==="auto") autoAnimateBall(kind);
+        speakMatchBall(speechText+(milestoneText?" "+milestoneText:""),kind,milestoneText);
         renderMatch(); setTimeout(showResult,m.mode==="play"?1600:900); return kind; }
     }
   }
-  if(!silent){ speakMatchBall(speechText+(milestoneText?" "+milestoneText:""),kind,milestoneText); renderMatch(); }
+  if(!silent){ if(m.mode==="auto") autoAnimateBall(kind);
+    speakMatchBall(speechText+(milestoneText?" "+milestoneText:""),kind,milestoneText); renderMatch(); }
   return kind;
 }
 function renderMatch(){
   var m=S.match, inn=m.cur; if(!inn) return;
+  if(m.mode==="auto") $("play-ball-label").textContent=
+    teamDef(inn.batId).short+" "+inn.runs+"/"+inn.wkts+" · Ov "+oversText(inn.balls);
   var bug=$("scorebug");
   if(bug) bug.style.setProperty("--bug-color",teamDef(inn.batId).color);
   $("sb-team").textContent=teamDef(inn.batId).short+(inn.batId===S.userTeamId?" (You)":"");
@@ -4047,7 +4185,17 @@ function updateModeUI(){
   Array.prototype.forEach.call(document.querySelectorAll("#mode-seg button"),function(b){
     b.classList.toggle("on",b.getAttribute("data-mode")===mode);
   });
-  $("play-panel").classList.toggle("hidden",mode!=="play");
+  /* The 3D pitch stays full-screen in BOTH modes — auto just hides the
+     shot/delivery controls and shows compact ball-by-ball instead. */
+  $("play-panel").classList.remove("hidden");
+  $("match-live").classList.toggle("auto",mode==="auto");
+  if(mode==="auto"&&m&&m.cur){
+    $("play-title").textContent="Auto simulate";
+    $("play-sub").textContent=teamDef(m.cur.batId).name+" batting — watch the 3D, or switch to Play yourself anytime.";
+    $("play-ball-label").textContent=teamDef(m.cur.batId).short+" "+m.cur.runs+"/"+m.cur.wkts;
+    $("scene-hint").textContent="Auto simulate — sit back and watch";
+    gfxSync(); GFX.phase="idle";
+  }
   $("play-pause-btn").classList.toggle("hidden",mode!=="auto");
   $("speed-seg").classList.toggle("hidden",mode!=="auto");
   $("next-ball-btn").classList.toggle("hidden",mode!=="auto");
@@ -4469,6 +4617,12 @@ function firstInteraction(e){
   document.removeEventListener("keydown",firstInteraction);
   pickCommVoice();
   startBGM();
+  /* Held upright on a phone/tablet? The first tap tries fullscreen
+     landscape for real — this is a wide-screen game. */
+  try{
+    if(window.matchMedia("(orientation:portrait) and (max-width:1024px)").matches
+       &&!document.body.classList.contains("portrait-ok")) goLandscape();
+  }catch(err){}
 }
 document.addEventListener("pointerdown",firstInteraction);
 document.addEventListener("keydown",firstInteraction);
@@ -4488,6 +4642,11 @@ function goLandscape(){
   }catch(e){ lock(); }
 }
 $("landscape-btn").addEventListener("click",goLandscape);
+$("scorecard-btn").addEventListener("click",function(){
+  var live=$("match-live"), open=live.classList.toggle("drawer-open");
+  this.textContent=open?"Close scorecard":"Scorecard";
+  this.setAttribute("aria-expanded",open?"true":"false");
+});
 $("rotate-go").addEventListener("click",function(){
   document.body.classList.add("portrait-ok");
   goLandscape();
